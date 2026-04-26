@@ -25,6 +25,8 @@ class Order extends Model
         'payment_confirmed',
         'price',
         'status',
+        'alasan_pembatalan', 
+        //
     ];
 
     protected $casts = [
@@ -53,7 +55,6 @@ class Order extends Model
         return $this->hasMany(Rating::class);
     }
 
-    // ✅ Relasi ke tabel payments
     public function payment()
     {
         return $this->hasOne(Payment::class);
@@ -100,7 +101,6 @@ class Order extends Model
         };
     }
 
-    // ✅ Cek apakah sudah bayar (gabungkan cek order & payment record)
     public function isPaid(): bool
     {
         if ($this->payment_method === 'cash') return true;

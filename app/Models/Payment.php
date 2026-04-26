@@ -6,20 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $fillable = [
-        'order_id',
-        'user_id',
-        'amount',
-        'method',       // cash, transfer, ewallet, qris
-        'status',       // pending, lunas, gagal
-        'paid_at',
-        'notes',
-    ];
+    // Matikan semua batasan mass assignment agar updateOrCreate selalu bekerja
+    protected $guarded = [];
 
     protected $casts = [
-        'paid_at'    => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'paid_at'                   => 'datetime',
+        'payment_proof_uploaded_at' => 'datetime',
+        'amount'                    => 'decimal:2',
+        'created_at'                => 'datetime',
+        'updated_at'                => 'datetime',
     ];
 
     public function order()
@@ -32,7 +27,6 @@ class Payment extends Model
         return $this->belongsTo(User::class);
     }
 
-    // ── Label & icon metode bayar ──
     public function getMethodLabelAttribute(): string
     {
         return match($this->method) {
@@ -40,11 +34,10 @@ class Payment extends Model
             'transfer' => '🏦 Transfer Bank',
             'ewallet'  => '📱 E-Wallet',
             'qris'     => '⬛ QRIS',
-            default    => ucfirst($this->method),
+            default    => ucfirst($this->method ?? ''),
         };
     }
 
-    // ── Apakah sudah lunas ──
     public function isPaid(): bool
     {
         if ($this->method === 'cash') return true;

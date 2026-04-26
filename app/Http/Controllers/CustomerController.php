@@ -15,7 +15,7 @@ class CustomerController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | HOME — Dashboard Customer
+    | HOME
     |--------------------------------------------------------------------------
     */
     public function home()
@@ -45,7 +45,6 @@ class CustomerController extends Controller
             'recentOrders', 'availableVouchers'
         ));
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -96,7 +95,6 @@ class CustomerController extends Controller
             ->with('success', 'Pesanan berhasil dibuat! Resi: ' . $resi . ' 🚀');
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | ANTAR ORANG
@@ -140,16 +138,16 @@ class CustomerController extends Controller
             ->with('success', 'Pesanan berhasil dibuat! Resi: ' . $resi . ' 🚀');
     }
 
-
     /*
     |--------------------------------------------------------------------------
-    | PESANAN SAYA
+    | PESANAN AKTIF
     |--------------------------------------------------------------------------
     */
     public function pesanan()
     {
         $orders = Order::where('user_id', Auth::id())
             ->with('payment')
+            ->whereIn('status', ['pending', 'diproses'])
             ->latest()
             ->get();
 
@@ -158,8 +156,97 @@ class CustomerController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | RIWAYAT
+    |--------------------------------------------------------------------------
+    */
+    public function pesananHistory()
+    {
+        $orders = Order::where('user_id', Auth::id())
+            ->with(['driver', 'payment'])
+            ->whereIn('status', ['selesai', 'batal'])
+            ->latest()
+            ->get();
+
+        return view('customer.riwayat', compact('orders'));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL PESANAN
+    |--------------------------------------------------------------------------
+    */
+    public function detail($id)
+    {
+        $order = Order::where('user_id', Auth::id())
+            ->with(['driver', 'payment'])  // ← payment sudah di-load
+            ->findOrFail($id);
+
+        $existingRating = null;
+        if ($order->status === 'selesai') {
+            $existingRating = \App\Models\Rating::where('order_id', $order->id)
+                ->where('user_id', Auth::id())
+                ->first();
+        }
+
+        $paymentInstructions = $this->getPaymentInstructions($order);
+
+        return view('customer.detail_pesanan', compact(
+            'order', 'existingRating', 'paymentInstructions'
+        ));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | KONFIRMASI BAYAR — DIPERBAIKI
+    | Hanya berlaku untuk cash. Non-cash WAJIB upload bukti dulu.
+    |--------------------------------------------------------------------------
+    */
+    public function konfirmasiBayar(Request $request, $id)
+    {
+        $order = Order::where('user_id', Auth::id())
+            ->with('payment')
+            ->findOrFail($id);
+
+        // Cash: langsung lunas
+        if ($order->payment_method === 'cash') {
+            if ($order->payment) {
+                $order->payment->update([
+                    'status'  => 'lunas',
+                    'paid_at' => now(),
+                    'notes'   => 'Pembayaran tunai dikonfirmasi customer',
+                ]);
+            }
+            $order->update(['payment_confirmed' => true]);
+            return back()->with('success', '✅ Pembayaran tunai berhasil dikonfirmasi!');
+        }
+
+        // Non-cash: WAJIB ada bukti pembayaran dulu
+        $payment = $order->payment;
+
+        if (!$payment || !$payment->bukti_pembayaran) {
+            return back()->with('error', '❌ Harap upload bukti pembayaran terlebih dahulu sebelum konfirmasi.');
+        }
+
+        if ($payment->status === 'lunas') {
+            return back()->with('info', 'Pembayaran sudah lunas.');
+        }
+
+        if ($payment->status === 'menunggu_verifikasi') {
+            return back()->with('info', '🔍 Bukti pembayaran sedang diverifikasi admin. Mohon tunggu.');
+        }
+
+        // Jika status pending/ditolak tapi ada bukti — set menunggu verifikasi
+        $payment->update([
+            'status'                    => 'menunggu_verifikasi',
+            'payment_proof_uploaded_at' => $payment->payment_proof_uploaded_at ?? now(),
+        ]);
+
+        return back()->with('success', '✅ Konfirmasi dikirim! Admin akan memverifikasi bukti pembayaran kamu.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | BATALKAN PESANAN
-    | PATCH /pesanan/{id}/batalkan
     |--------------------------------------------------------------------------
     */
     public function batalkan(Request $request, $id)
@@ -180,77 +267,6 @@ class CustomerController extends Controller
 
         return back()->with('success', '✅ Pesanan ' . $order->resi . ' berhasil dibatalkan.');
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | DETAIL PESANAN
-    |--------------------------------------------------------------------------
-    */
-    public function detail($id)
-    {
-        $order = Order::where('user_id', Auth::id())
-            ->with(['driver', 'payment'])
-            ->findOrFail($id);
-
-        $existingRating = null;
-        if ($order->status === 'selesai') {
-            $existingRating = \App\Models\Rating::where('order_id', $order->id)
-                ->where('user_id', Auth::id())
-                ->first();
-        }
-
-        $paymentInstructions = $this->getPaymentInstructions($order);
-
-        return view('customer.detail_pesanan', compact(
-            'order', 'existingRating', 'paymentInstructions'
-        ));
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | KONFIRMASI BAYAR
-    | POST /pesanan/{id}/konfirmasi-bayar
-    |--------------------------------------------------------------------------
-    */
-    public function konfirmasiBayar(Request $request, $id)
-    {
-        $order = Order::where('user_id', Auth::id())->findOrFail($id);
-
-        if ($order->payment_method === 'cash') {
-            return back()->with('info', 'Pembayaran tunai dikonfirmasi saat driver tiba.');
-        }
-
-        if ($order->payment) {
-            $order->payment->update([
-                'status'  => 'lunas',
-                'paid_at' => now(),
-                'notes'   => $request->notes ?? 'Dikonfirmasi oleh customer',
-            ]);
-        }
-
-        $order->update(['payment_confirmed' => true]);
-
-        return back()->with('success', '✅ Pembayaran berhasil dikonfirmasi!');
-    }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | RIWAYAT
-    |--------------------------------------------------------------------------
-    */
-    public function riwayat()
-    {
-        $orders = Order::where('user_id', Auth::id())
-            ->with(['driver', 'payment'])
-            ->latest()
-            ->get();
-
-        return view('customer.riwayat', compact('orders'));
-    }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -281,7 +297,6 @@ class CustomerController extends Controller
             ->findOrFail($id);
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | NOTIFIKASI
@@ -306,7 +321,6 @@ class CustomerController extends Controller
         return view('customer.notifikasi', compact('notifications'));
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | BANTUAN
@@ -316,7 +330,6 @@ class CustomerController extends Controller
     {
         return view('customer.bantuan');
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -383,13 +396,11 @@ class CustomerController extends Controller
         ]]);
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | PRIVATE HELPERS
     |--------------------------------------------------------------------------
     */
-
     private function getActiveVouchers()
     {
         if (!Schema::hasTable('vouchers')) return collect();
@@ -445,13 +456,15 @@ class CustomerController extends Controller
         $isCash = $order->payment_method === 'cash';
 
         Payment::create([
-            'order_id' => $order->id,
-            'user_id'  => $order->user_id,
-            'amount'   => $order->price,
-            'method'   => $order->payment_method,
-            'status'   => $isCash ? 'lunas' : 'pending',
-            'paid_at'  => $isCash ? now() : null,
-            'notes'    => $isCash
+            'order_id'                  => $order->id,
+            'user_id'                   => $order->user_id,
+            'amount'                    => $order->price,
+            'method'                    => $order->payment_method,
+            'status'                    => $isCash ? 'lunas' : 'pending',
+            'paid_at'                   => $isCash ? now() : null,
+            'bukti_pembayaran'          => null,   // ← eksplisit null
+            'payment_proof_uploaded_at' => null,   // ← eksplisit null
+            'notes'                     => $isCash
                 ? 'Pembayaran tunai — konfirmasi saat driver tiba'
                 : null,
         ]);
@@ -483,9 +496,9 @@ class CustomerController extends Controller
                     'BCA: 0987-6543-2109 a.n GoKirim',
                     'Mandiri: 1122-3344-5566 a.n GoKirim',
                     'Sertakan nomor resi ' . $order->resi . ' di keterangan',
-                    'Klik tombol "Konfirmasi Bayar" setelah transfer',
+                    'Upload bukti transfer di bawah ini',
                 ],
-                'note'   => 'Pembayaran akan diverifikasi admin dalam 1×24 jam.',
+                'note'   => 'Upload bukti transfer agar admin dapat memverifikasi pembayaran.',
                 'isPaid' => $order->isPaid(),
             ],
             'ewallet' => [
@@ -496,9 +509,9 @@ class CustomerController extends Controller
                     'GoPay / OVO / DANA: 0812-3456-7890 a.n GoKirim',
                     'Sertakan nomor resi ' . $order->resi . ' di catatan',
                     'Screenshot bukti pembayaran',
-                    'Klik tombol "Konfirmasi Bayar" setelah transfer',
+                    'Upload bukti di bawah ini',
                 ],
-                'note'   => 'Pembayaran dikonfirmasi otomatis dalam beberapa menit.',
+                'note'   => 'Upload screenshot bukti pembayaran untuk verifikasi admin.',
                 'isPaid' => $order->isPaid(),
             ],
             'qris' => [
@@ -508,9 +521,10 @@ class CustomerController extends Controller
                     'Scan kode QRIS GoKirim di bawah ini',
                     'Masukkan nominal ' . $amount,
                     'Konfirmasi pembayaran di aplikasi e-wallet kamu',
-                    'Klik tombol "Konfirmasi Bayar" setelah berhasil',
+                    'Screenshot bukti pembayaran',
+                    'Upload bukti di bawah ini',
                 ],
-                'note'   => 'QRIS diterima oleh semua e-wallet dan mobile banking.',
+                'note'   => 'Upload screenshot QRIS sebagai bukti pembayaran.',
                 'isPaid' => $order->isPaid(),
             ],
             default => [

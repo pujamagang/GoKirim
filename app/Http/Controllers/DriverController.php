@@ -52,7 +52,7 @@ class DriverController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | REALTIME ORDERS (JSON) — hanya order yang cocok dengan kendaraan driver
+    | REALTIME ORDERS (JSON)
     |--------------------------------------------------------------------------
     */
     public function realtimeOrders()
@@ -62,8 +62,6 @@ class DriverController extends Controller
         $orders = Order::where('status', 'pending')
             ->whereNull('driver_id')
             ->where(function ($q) use ($driver) {
-                // Tampilkan jika order tidak mensyaratkan kendaraan tertentu
-                // ATAU kendaraan yang dibutuhkan cocok dengan kendaraan driver
                 $q->whereNull('vehicle_type')
                   ->orWhere('vehicle_type', '')
                   ->orWhere('vehicle_type', $driver->vehicle_type);
@@ -77,27 +75,18 @@ class DriverController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | DETAIL PESANAN
+    | DETAIL PESANAN — redirect ke orders (modal)
     |--------------------------------------------------------------------------
     */
     public function detail($id)
     {
-        $order = Order::where(function ($q) {
-                        $q->where('driver_id', Auth::id())
-                          ->orWhere(function ($q2) {
-                              $q2->whereNull('driver_id')->where('status', 'pending');
-                          });
-                    })
-                    ->with('user')
-                    ->findOrFail($id);
-
-        return view('driver.detail_pesanan', compact('order'));
+        // Detail ditampilkan via modal di halaman orders
+        return redirect()->route('driver.orders');
     }
 
     /*
     |--------------------------------------------------------------------------
     | TERIMA ORDER
-    | Validasi kendaraan sebelum menerima
     |--------------------------------------------------------------------------
     */
     public function accept($id)
@@ -108,9 +97,6 @@ class DriverController extends Controller
             ->whereNull('driver_id')
             ->findOrFail($id);
 
-        // --- Validasi kendaraan ---
-        // Jika order mensyaratkan jenis kendaraan tertentu,
-        // pastikan kendaraan driver cocok
         if (
             !empty($order->vehicle_type) &&
             strtolower(trim($order->vehicle_type)) !== strtolower(trim($driver->vehicle_type ?? ''))
@@ -122,7 +108,6 @@ class DriverController extends Controller
                 );
         }
 
-        // --- Proses terima order ---
         $order->update([
             'driver_id' => $driver->id,
             'status'    => 'diproses',
@@ -193,7 +178,8 @@ class DriverController extends Controller
 
         $order->update(['payment_confirmed' => true]);
 
-        return redirect()->route('driver.detail', $id)
+        // ✅ FIX: redirect ke driver.orders bukan driver.detail
+        return redirect()->route('driver.orders')
                          ->with('success', '✅ Pembayaran dikonfirmasi! Lanjutkan perjalanan.');
     }
 
@@ -531,10 +517,6 @@ class DriverController extends Controller
     /*
     |--------------------------------------------------------------------------
     | HELPER — ambil order yang relevan untuk driver ini
-    |
-    | Aturan tampil:
-    |   1. Order pending tanpa driver → hanya jika vehicle_type cocok (atau kosong)
-    |   2. Order yang sudah milik driver ini (semua status)
     |--------------------------------------------------------------------------
     */
     private function getDriverOrders()
@@ -542,9 +524,6 @@ class DriverController extends Controller
         $driver = Auth::user();
 
         return Order::where(function ($q) use ($driver) {
-
-            // Pending & belum diambil driver manapun,
-            // dengan filter kendaraan yang sesuai
             $q->where(function ($pending) use ($driver) {
                 $pending->where('status', 'pending')
                         ->whereNull('driver_id')
@@ -554,14 +533,10 @@ class DriverController extends Controller
                                     ->orWhere('vehicle_type', $driver->vehicle_type);
                         });
             });
-
         })->orWhere(function ($q) use ($driver) {
-
-            // Order yang sudah milik driver ini
             $q->where('driver_id', $driver->id);
-
         })
-        ->with('user')
+        ->with(['user', 'payment'])
         ->latest()
         ->get();
     }
