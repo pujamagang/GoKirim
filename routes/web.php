@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\PaymentProofController;
+use App\Http\Controllers\WithdrawalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,7 +80,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/pesanan/{order}/upload-bukti',  [PaymentProofController::class, 'upload'])->name('pesanan.upload-bukti');
     Route::delete('/pesanan/{order}/hapus-bukti', [PaymentProofController::class, 'destroy'])->name('pesanan.hapus-bukti');
 
-   Route::get('/riwayat', [CustomerController::class, 'pesananHistory'])->name('riwayat');
+    Route::get('/riwayat',      [CustomerController::class, 'pesananHistory'])->name('riwayat');
     Route::get('/tracking',     [CustomerController::class, 'tracking'])->name('tracking');
     Route::get('/tracking/{id}',[CustomerController::class, 'trackingShow'])->name('tracking.show');
     Route::get('/notifikasi',   [CustomerController::class, 'notifikasi'])->name('notifikasi');
@@ -121,6 +122,9 @@ Route::middleware(['auth'])->prefix('driver')->name('driver.')->group(function (
     Route::post('/orders/{id}/reject',   [DriverController::class, 'reject'])         ->name('reject');
     Route::post('/orders/{id}/complete', [DriverController::class, 'complete'])       ->name('complete');
     Route::post('/orders/{id}/bayar',    [DriverController::class, 'konfirmasiBayar'])->name('konfirmasi-bayar');
+
+    // ── PENARIKAN SALDO ──
+    Route::post('/withdrawal', [WithdrawalController::class, 'store'])->name('withdrawal.store');
 
     // ── PROFIL & PASSWORD ──
     Route::patch('/profil',  [DriverController::class, 'updateProfil'])  ->name('profil.update');
@@ -187,6 +191,10 @@ Route::prefix('admin')
 
     // ── Verifikasi Bukti Pembayaran ──
     Route::patch('payments/{payment}/verifikasi', [PaymentProofController::class, 'verifikasi'])->name('payments.verifikasi');
+
+    // ── PENARIKAN SALDO DRIVER ──
+    Route::get('withdrawals',                    [WithdrawalController::class, 'adminIndex'])  ->name('withdrawals');
+    Route::patch('withdrawals/{withdrawal}',     [WithdrawalController::class, 'adminUpdate']) ->name('withdrawals.update');
 
     // ── ULASAN ──
     Route::get('reviews',         [AdminController::class, 'reviews'])->name('reviews');

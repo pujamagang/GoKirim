@@ -172,6 +172,7 @@
     line-height: 1.4;
   }
   .nav-badge.red { background: #EF4444; }
+  .nav-badge.amber { background: #F59E0B; }
 
   /* ── Sidebar footer ── */
   .sidebar-footer {
@@ -396,6 +397,19 @@
       Manajemen Pembayaran
     </a>
 
+    {{-- ✅ MENU BARU: Kelola Penarikan Saldo --}}
+    <a href="{{ route('admin.withdrawals') }}"
+       class="nav-link {{ request()->routeIs('admin.withdrawals*') ? 'active' : '' }}">
+      <span class="nav-icon">💸</span>
+      Penarikan Saldo
+      @php
+        $pendingWithdrawals = \App\Models\Withdrawal::where('status','pending')->count();
+      @endphp
+      @if($pendingWithdrawals > 0)
+        <span class="nav-badge amber">{{ $pendingWithdrawals }}</span>
+      @endif
+    </a>
+
     <!-- KUALITAS & MARKETING -->
     <div class="nav-section-label">Kualitas & Promo</div>
 
@@ -441,7 +455,6 @@
 <header class="topbar">
 
   <div style="display:flex;align-items:center;gap:12px">
-    <!-- Mobile hamburger -->
     <button onclick="openSidebar()" style="display:none;background:none;border:none;cursor:pointer;font-size:20px;color:#1A2E1E" id="hamburger">☰</button>
     <div class="breadcrumb">
       GoKirim &rsaquo; <span>@yield('page_title', 'Dashboard')</span>
@@ -483,7 +496,6 @@
 @yield('scripts')
 
 <script>
-  // Mobile sidebar toggle
   function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('sidebarOverlay').classList.add('active');
@@ -492,7 +504,6 @@
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('active');
   }
-  // Show hamburger on mobile
   if(window.innerWidth <= 900) {
     document.getElementById('hamburger').style.display = 'block';
   }
