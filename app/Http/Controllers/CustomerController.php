@@ -396,6 +396,8 @@ class CustomerController extends Controller
         ]]);
     }
 
+    
+
     /*
     |--------------------------------------------------------------------------
     | PRIVATE HELPERS

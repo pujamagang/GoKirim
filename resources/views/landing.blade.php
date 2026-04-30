@@ -584,7 +584,7 @@ footer{
 <section class="hero">
   <div class="hero-badge">
     <span class="badge-dot"></span>
-    Platform pengiriman terpercaya di Yogyakarta
+    Platform pengiriman terpercaya di Indonesia
   </div>
   <h1 class="hero-title">
     <span class="line1">Kirim Lebih</span>

@@ -162,13 +162,13 @@
   <button class="tab-btn" onclick="filterOrders('diproses', this)">
     🔄 Diproses ({{ $orders->where('status','diproses')->count() }})
   </button>
-  <button class="tab-btn" onclick="filterOrders('all', this)">
-    📋 Semua ({{ $orders->count() }})
+  <button class="tab-btn" onclick="filterOrders('selesai', this)">
+    ✅ Selesai ({{ $orders->where('status','selesai')->count() }})
   </button>
 </div>
 
 <div class="orders-grid" id="ordersGrid">
-  @forelse($orders->whereIn('status',['pending','diproses']) as $order)
+  @forelse($orders->whereIn('status',['pending','diproses','selesai']) as $order)
   @php
     $st          = strtolower($order->status);
     $proofPath   = $order->payment?->bukti_pembayaran;
@@ -191,6 +191,8 @@
           <span class="status-badge s-pending">⏳ Pending</span>
         @elseif($st === 'diproses')
           <span class="status-badge s-diproses">🔄 Diproses</span>
+        @elseif($st === 'selesai')
+          <span class="status-badge s-selesai">✅ Selesai</span>
         @endif
       </div>
 
@@ -252,6 +254,9 @@
             <form method="POST" action="{{ route('driver.complete', $order->id) }}">@csrf
               <button type="submit" class="btn-complete" onclick="return confirm('Tandai order ini sebagai selesai?')">🏁 Selesaikan</button>
             </form>
+          @elseif($st === 'selesai')
+            {{-- Order selesai: hanya tombol detail, tidak ada aksi lain --}}
+            <span class="meta-chip" style="background:#F0FDF4;color:var(--green-700);border-color:var(--green-100);font-size:12px;padding:5px 10px;">🏁 Order Selesai</span>
           @endif
         </div>
       </div>
@@ -421,9 +426,28 @@
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.order-card').forEach(card => {
-      card.style.display = (status === 'all' || card.dataset.status === status) ? '' : 'none';
+      card.style.display = (card.dataset.status === status) ? '' : 'none';
     });
+
+    // Tampilkan empty state jika tidak ada card yang terlihat
+    const grid = document.getElementById('ordersGrid');
+    const visibleCards = [...document.querySelectorAll('.order-card')].filter(c => c.style.display !== 'none');
+    const existingEmpty = grid.querySelector('.empty-state-dynamic');
+    if (existingEmpty) existingEmpty.remove();
+    if (visibleCards.length === 0) {
+      const emptyLabels = {
+        pending:  { icon: '⏳', text: 'Tidak ada order pending' },
+        diproses: { icon: '🔄', text: 'Tidak ada order sedang diproses' },
+        selesai:  { icon: '✅', text: 'Belum ada order yang selesai' },
+      };
+      const lbl = emptyLabels[status] || { icon: '📭', text: 'Tidak ada order' };
+      const div = document.createElement('div');
+      div.className = 'empty-state empty-state-dynamic';
+      div.innerHTML = `<div class="icon">${lbl.icon}</div><p style="font-size:14px;font-weight:700;color:var(--text-main)">${lbl.text}</p>`;
+      grid.appendChild(div);
+    }
   }
+  // Default tampilkan pending
   filterOrders('pending', document.querySelector('.tab-btn'));
 
   /* ── MODAL ── */
@@ -546,6 +570,7 @@
             onclick="return confirm('Tandai order ini sebagai selesai?')">🏁 Selesaikan Order</button>
         </form>`;
     }
+    // Untuk status selesai: hanya tombol Tutup (sudah ada di btns default)
 
     footer.innerHTML = btns;
 

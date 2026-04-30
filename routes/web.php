@@ -73,6 +73,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::post('/antar-orang', [CustomerController::class, 'antarOrangStore'])->name('antar-orang.store');
     Route::get('/pesanan',      [CustomerController::class, 'pesanan'])->name('pesanan');
     Route::get('/pesanan/{id}', [CustomerController::class, 'detail'])->name('pesanan.detail');
+    Route::get('/customer/orders/{order}/status', [CustomerController::class, 'getOrderStatus']);
     Route::post('/pesanan/{id}/batalkan',         [CustomerController::class, 'batalkan'])->name('pesanan.batalkan');
     Route::post('/pesanan/{id}/konfirmasi-bayar', [CustomerController::class, 'konfirmasiBayar'])->name('pesanan.konfirmasi-bayar');
 

@@ -39,15 +39,19 @@
     background: var(--bg-base);
     color: var(--text-main);
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
-  /* ══ SIDEBAR ══ */
+  /* ══════════════════════════════
+     SIDEBAR
+  ══════════════════════════════ */
   .sidebar {
     position: fixed; top: 0; left: 0; bottom: 0;
     width: var(--sidebar-w);
     background: linear-gradient(175deg, var(--green-800) 0%, var(--green-900) 100%);
     display: flex; flex-direction: column;
-    z-index: 100; overflow: hidden;
+    z-index: 200; overflow: hidden;
+    transition: transform .28s cubic-bezier(.4,0,.2,1);
   }
   .sidebar::before {
     content: ''; position: absolute; top: -60px; right: -60px;
@@ -73,14 +77,14 @@
   .brand-text strong { display: block; font-size: 15px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
   .brand-text span   { font-size: 11px; color: rgba(255,255,255,0.45); font-weight: 500; }
 
+  /* ── Online badge ── */
   .online-badge {
     margin: 12px 14px 0;
     display: flex; align-items: center; gap: 8px;
     padding: 10px 14px; border-radius: 10px;
-    background: rgba(34,197,94,0.15);
-    border: 1px solid rgba(34,197,94,0.25);
-    cursor: pointer; transition: background .2s;
-    flex-shrink: 0;
+    background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.25);
+    cursor: pointer; transition: background .2s; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
   }
   .online-badge:hover { background: rgba(34,197,94,0.22); }
   .online-dot {
@@ -96,12 +100,13 @@
   .online-text { font-size: 12px; font-weight: 700; color: #fff; }
   .online-sub  { font-size: 10px; color: rgba(255,255,255,0.5); }
 
+  /* ── Nav ── */
   .sidebar-nav {
     flex: 1; padding: 14px 12px;
     display: flex; flex-direction: column; gap: 2px;
-    overflow-y: auto;
-    scrollbar-width: thin;
+    overflow-y: auto; scrollbar-width: thin;
     scrollbar-color: rgba(255,255,255,0.1) transparent;
+    -webkit-overflow-scrolling: touch;
   }
   .sidebar-nav::-webkit-scrollbar { width: 4px; }
   .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
@@ -113,10 +118,11 @@
   }
   .nav-link {
     display: flex; align-items: center; gap: 10px;
-    padding: 9px 12px; border-radius: 10px;
+    padding: 10px 12px; border-radius: 10px;
     color: rgba(255,255,255,0.62); text-decoration: none;
     font-size: 13px; font-weight: 600;
     transition: background .18s, color .18s;
+    -webkit-tap-highlight-color: transparent;
   }
   .nav-link:hover  { background: rgba(255,255,255,0.08); color: #fff; }
   .nav-link.active { background: var(--green-600); color: #fff; box-shadow: 0 3px 10px rgba(22,163,74,0.35); }
@@ -135,21 +141,18 @@
   }
   .nav-badge.red { background: #EF4444; }
 
+  /* ── Sidebar user ── */
   .sidebar-user {
     margin: 0 12px 12px; padding: 12px 14px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);
     border-radius: 12px; display: flex; align-items: center; gap: 10px;
   }
   .sidebar-user-avatar {
     width: 34px; height: 34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0;
-    overflow: hidden;
+    font-size: 13px; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden;
   }
-  .sidebar-user-avatar img {
-    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-  }
+  .sidebar-user-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .sidebar-user-avatar .avatar-initial {
     width: 100%; height: 100%;
     background: linear-gradient(135deg, var(--green-500), var(--green-700));
@@ -170,30 +173,50 @@
   }
   .logout-btn:hover { background: rgba(239,68,68,0.22); color: #FEE2E2; }
 
-  /* ══ TOPBAR ══ */
+  /* ══════════════════════════════
+     TOPBAR
+  ══════════════════════════════ */
   .topbar {
     position: fixed; top: 0; left: var(--sidebar-w); right: 0;
     height: var(--topbar-h); background: #fff;
     border-bottom: 1.5px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 30px; z-index: 90; box-shadow: var(--shadow-sm);
+    padding: 0 24px; z-index: 100; box-shadow: var(--shadow-sm);
+    transition: left .28s cubic-bezier(.4,0,.2,1);
   }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+
+  .hamburger-btn {
+    display: none;
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--green-50); border: 1.5px solid var(--border);
+    align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; color: var(--text-main);
+    flex-shrink: 0; transition: background .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hamburger-btn:hover { background: var(--green-100); }
+
   .breadcrumb { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
   .breadcrumb span { color: var(--green-600); font-weight: 700; }
-  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
   .topbar-icon-btn {
     width: 36px; height: 36px; border-radius: 9px;
-    background: var(--green-50); border: 1.5px solid var(--green-100);
+    background: var(--green-50); border: 1.5px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; font-size: 15px; transition: background .15s;
     position: relative; text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .topbar-icon-btn:hover { background: var(--green-100); }
+
   .topbar-avatar {
     display: flex; align-items: center; gap: 9px;
     padding: 5px 12px 5px 5px; border-radius: 100px;
-    background: var(--green-50); border: 1.5px solid var(--green-100);
+    background: var(--green-50); border: 1.5px solid var(--border);
     cursor: pointer; transition: background .15s; text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
   .topbar-avatar:hover { background: var(--green-100); }
   .avatar-circle {
@@ -202,9 +225,7 @@
     font-size: 12px; font-weight: 800; color: #fff;
     overflow: hidden; flex-shrink: 0;
   }
-  .avatar-circle img {
-    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
   .avatar-circle .av-initial {
     width: 100%; height: 100%;
     background: linear-gradient(135deg, var(--green-500), var(--green-700));
@@ -212,11 +233,12 @@
     font-size: 12px; font-weight: 800; color: #fff;
   }
   .avatar-name { font-size: 12.5px; font-weight: 700; color: var(--green-800); }
+
   .live-dot {
     display: flex; align-items: center; gap: 6px;
     font-size: 11.5px; color: var(--text-muted); font-weight: 500;
-    background: var(--green-50); border: 1.5px solid var(--green-100);
-    padding: 5px 12px; border-radius: 100px;
+    background: var(--green-50); border: 1.5px solid var(--border);
+    padding: 5px 12px; border-radius: 100px; white-space: nowrap;
   }
   .live-dot::before {
     content: ''; width: 7px; height: 7px;
@@ -224,26 +246,82 @@
     animation: pulse 2s infinite;
   }
 
-  /* ══ MAIN ══ */
+  /* ══════════════════════════════
+     MAIN CONTENT
+  ══════════════════════════════ */
   .main-content {
     margin-left: var(--sidebar-w); margin-top: var(--topbar-h);
-    padding: 30px 34px;
+    padding: 28px 32px;
     min-height: calc(100vh - var(--topbar-h));
+    transition: margin-left .28s cubic-bezier(.4,0,.2,1);
   }
 
-  /* ══ MOBILE ══ */
+  /* ══════════════════════════════
+     OVERLAY
+  ══════════════════════════════ */
   .sidebar-overlay {
     display: none; position: fixed; inset: 0;
-    background: rgba(0,0,0,0.4); z-index: 99;
+    background: rgba(0,0,0,0.45); z-index: 199;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
   .sidebar-overlay.active { display: block; }
 
-  @media (max-width: 900px) {
-    .sidebar { transform: translateX(-100%); transition: transform .25s ease; }
-    .sidebar.open { transform: translateX(0); }
-    .topbar { left: 0; }
-    .main-content { margin-left: 0; padding: 20px 16px; }
+  /* ══════════════════════════════
+     FLASH MESSAGES
+  ══════════════════════════════ */
+  .flash-msg {
+    display: flex; align-items: center; gap: 10px;
+    border-radius: 12px; padding: 13px 18px; margin-bottom: 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 600;
+    animation: fadeUp .35s ease;
+  }
+  .flash-msg .flash-icon { font-size: 18px; flex-shrink: 0; }
+  .flash-error   { background: #FEF2F2; border: 1.5px solid #FECACA; color: #DC2626; }
+  .flash-success { background: #F0FDF4; border: 1.5px solid #DCFCE7; color: #15803D; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ══════════════════════════════
+     RESPONSIVE — Tablet (≤1024px)
+  ══════════════════════════════ */
+  @media (max-width: 1024px) {
+    .main-content { padding: 22px 20px; }
     .live-dot { display: none; }
+  }
+
+  /* ══════════════════════════════
+     RESPONSIVE — Mobile (≤768px)
+  ══════════════════════════════ */
+  @media (max-width: 768px) {
+    :root { --topbar-h: 56px; }
+
+    .sidebar {
+      transform: translateX(-100%);
+      width: min(var(--sidebar-w), 85vw);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+      box-shadow: 8px 0 32px rgba(0,0,0,0.25);
+    }
+
+    .topbar { left: 0; padding: 0 16px; }
+    .hamburger-btn { display: flex; }
+    .main-content { margin-left: 0; padding: 16px 14px; }
+    .live-dot { display: none; }
+
+    /* Sembunyikan nama di topbar avatar — tampilkan hanya foto */
+    .avatar-name { display: none; }
+    .topbar-avatar { padding: 4px; }
+  }
+
+  /* ══════════════════════════════
+     RESPONSIVE — Small Mobile (≤480px)
+  ══════════════════════════════ */
+  @media (max-width: 480px) {
+    .breadcrumb { font-size: 11px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .topbar { padding: 0 12px; }
+    .main-content { padding: 14px 12px; }
+    .topbar-right { gap: 6px; }
   }
 </style>
 
@@ -252,7 +330,7 @@
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
-<!-- ══ SIDEBAR ══ -->
+<!-- ════ SIDEBAR ════ -->
 <aside class="sidebar" id="sidebar">
 
   <a href="{{ route('driver.dashboard') }}" class="sidebar-brand">
@@ -363,7 +441,6 @@
 
   </nav>
 
-  {{-- Sidebar user dengan foto --}}
   <div class="sidebar-user">
     <div class="sidebar-user-avatar">
       @if(auth()->user()->photo)
@@ -388,11 +465,10 @@
 </aside>
 
 
-<!-- ══ TOPBAR ══ -->
+<!-- ════ TOPBAR ════ -->
 <header class="topbar">
-  <div style="display:flex;align-items:center;gap:12px">
-    <button onclick="openSidebar()" id="hamburger"
-      style="display:none;background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-main)">☰</button>
+  <div class="topbar-left">
+    <button class="hamburger-btn" onclick="openSidebar()" aria-label="Buka menu">☰</button>
     <div class="breadcrumb">
       GoKirim Driver &rsaquo; <span>@yield('page_title', 'Dashboard')</span>
     </div>
@@ -413,35 +489,22 @@
 </header>
 
 
-<!-- ══ MAIN ══ -->
+<!-- ════ MAIN ════ -->
 <main class="main-content">
+
   @if(session('error'))
-<div style="
-  display:flex; align-items:center; gap:10px;
-  background:#FEF2F2; border:1.5px solid #FECACA;
-  border-radius:12px; padding:13px 18px; margin-bottom:20px;
-  font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
-  color:#DC2626; font-weight:600;
-  animation:fadeUp .35s ease;
-">
-  <span style="font-size:18px;flex-shrink:0">🚫</span>
-  {{ session('error') }}
-</div>
-@endif
- 
-@if(session('success'))
-<div style="
-  display:flex; align-items:center; gap:10px;
-  background:#F0FDF4; border:1.5px solid #DCFCE7;
-  border-radius:12px; padding:13px 18px; margin-bottom:20px;
-  font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px;
-  color:#15803D; font-weight:600;
-  animation:fadeUp .35s ease;
-">
-  <span style="font-size:18px;flex-shrink:0">✅</span>
-  {{ session('success') }}
-</div>
-@endif
+  <div class="flash-msg flash-error">
+    <span class="flash-icon">🚫</span>
+    {{ session('error') }}
+  </div>
+  @endif
+
+  @if(session('success'))
+  <div class="flash-msg flash-success">
+    <span class="flash-icon">✅</span>
+    {{ session('success') }}
+  </div>
+  @endif
 
   @yield('content')
 </main>
@@ -449,19 +512,44 @@
 @yield('scripts')
 
 <script>
+  /* ── Sidebar open/close ── */
   function openSidebar() {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('sidebarOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
   }
   function closeSidebar() {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('active');
+    document.body.style.overflow = '';
   }
-  if (window.innerWidth <= 900) document.getElementById('hamburger').style.display = 'block';
-  window.addEventListener('resize', () => {
-    document.getElementById('hamburger').style.display = window.innerWidth <= 900 ? 'block' : 'none';
+
+  /* Tutup otomatis saat klik nav link di mobile */
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth <= 768) closeSidebar();
+    });
   });
 
+  /* Tutup saat resize ke desktop */
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  });
+
+  /* Swipe kiri untuk tutup sidebar (gesture mobile) */
+  let touchStartX = 0;
+  document.getElementById('sidebar').addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  document.getElementById('sidebar').addEventListener('touchend', e => {
+    if (touchStartX - e.changedTouches[0].screenX > 60) closeSidebar();
+  }, { passive: true });
+
+  /* ── Toggle status online/offline ── */
   let isOnline = true;
   function toggleStatus() {
     isOnline = !isOnline;
