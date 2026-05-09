@@ -167,6 +167,63 @@
 .form-control:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,.12); background: #fff; }
 .form-control:disabled { opacity: .6; cursor: not-allowed; }
 
+/* ── PASSENGER SELECTOR ── */
+.passenger-selector {
+  display: flex; align-items: center; gap: 0;
+  background: var(--bg-base); border: 1.5px solid var(--border);
+  border-radius: 10px; overflow: hidden; width: fit-content;
+}
+.passenger-btn {
+  width: 42px; height: 42px; border: none; background: transparent;
+  font-size: 18px; font-weight: 700; color: var(--green-700);
+  cursor: pointer; transition: background .15s;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.passenger-btn:hover { background: var(--green-100); }
+.passenger-btn:disabled { opacity: .35; cursor: not-allowed; }
+.passenger-val {
+  width: 52px; text-align: center;
+  font-size: 18px; font-weight: 800; color: var(--text-main);
+  border-left: 1.5px solid var(--border);
+  border-right: 1.5px solid var(--border);
+  padding: 8px 0; line-height: 1;
+}
+.passenger-hint {
+  font-size: 12px; color: var(--text-muted); margin-top: 6px;
+}
+
+/* ── CAPACITY CARD (info box) ── */
+.capacity-info {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--green-50); border: 1.5px solid var(--green-100);
+  border-radius: 10px; padding: 12px 14px; margin-top: 14px;
+}
+.capacity-info-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.capacity-info-title { font-size: 12.5px; font-weight: 700; color: var(--green-800); }
+.capacity-info-sub   { font-size: 11.5px; color: var(--green-700); margin-top: 2px; line-height: 1.5; }
+
+/* ── CAR TYPE CARD ── */
+.car-type-card {
+  display: block; cursor: pointer; position: relative;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--bg-base); transition: all .2s;
+  overflow: hidden;
+}
+.car-type-card input[type=radio] { display: none; }
+.car-type-card:has(input:checked) {
+  border-color: var(--green-500);
+  background: var(--green-50);
+  box-shadow: 0 0 0 3px rgba(34,197,94,.12);
+}
+.car-type-body {
+  padding: 14px 12px; text-align: center;
+}
+.car-type-icon { font-size: 28px; margin-bottom: 6px; }
+.car-type-name { font-size: 14px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+.car-type-cap  { font-size: 12px; font-weight: 700; color: var(--green-700); margin-bottom: 3px; }
+.car-type-ex   { font-size: 11px; color: var(--text-muted); }
+
 .photo-upload-row {
   display: flex; align-items: center; gap: 16px;
   padding: 16px; background: var(--bg-base);
@@ -231,6 +288,9 @@
 {{-- Alert sukses --}}
 @if(session('status') === 'profile-updated')
 <div class="alert-success fade-in">✅ Profil berhasil disimpan!</div>
+@endif
+@if(session('status') === 'kapasitas-updated')
+<div class="alert-success fade-in">🚗 Kapasitas penumpang berhasil disimpan!</div>
 @endif
 @if(session('status') === 'password-updated')
 <div class="alert-success fade-in">🔑 Password berhasil diubah!</div>
@@ -349,7 +409,6 @@
           <span class="photo-upload-btn">📷 Pilih Foto</span>
         </div>
 
-        {{-- Hidden file input --}}
         <input type="file" id="photoInput" name="photo" accept="image/*"
                onchange="previewAndUploadPhoto(this)">
 
@@ -394,6 +453,113 @@
       </div>
     </div>
 
+    {{-- ── TIPE & KAPASITAS MOBIL (hanya muncul jika kendaraan = mobil) ── --}}
+    @if(auth()->user()->vehicle_type === 'mobil')
+    <div class="form-card fade-in">
+      <div class="card-header">🚗 Tipe & Kapasitas Mobil</div>
+      <div class="form-body">
+        <form method="POST" action="{{ route('driver.kapasitas.update') }}">
+          @csrf @method('PATCH')
+
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;line-height:1.6">
+            Pilih tipe mobilmu dan atur kapasitas penumpang. Order yang masuk akan
+            disesuaikan dengan tipe dan kapasitas yang kamu set.
+          </p>
+
+          {{-- PILIHAN TIPE MOBIL --}}
+          <div class="form-group">
+            <label class="form-label">Tipe Mobil</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px">
+
+              {{-- STANDAR --}}
+              <label class="car-type-card" id="cardStandar">
+                <input type="radio" name="car_type" value="standar" id="radioStandar"
+                       {{ (auth()->user()->car_type ?? 'standar') === 'standar' ? 'checked' : '' }}
+                       onchange="onCarTypeChange('standar')">
+                <div class="car-type-body">
+                  <div class="car-type-icon">🚗</div>
+                  <div class="car-type-name">Standar</div>
+                  <div class="car-type-cap">Maks. 4 penumpang</div>
+                  <div class="car-type-ex">Avanza, Xenia, Grab car, dll</div>
+                </div>
+              </label>
+
+              {{-- XL --}}
+              <label class="car-type-card" id="cardXl">
+                <input type="radio" name="car_type" value="xl" id="radioXl"
+                       {{ (auth()->user()->car_type) === 'xl' ? 'checked' : '' }}
+                       onchange="onCarTypeChange('xl')">
+                <div class="car-type-body">
+                  <div class="car-type-icon">🚐</div>
+                  <div class="car-type-name">XL</div>
+                  <div class="car-type-cap">5–7 penumpang</div>
+                  <div class="car-type-ex">Innova, Hiace, Elf, dll</div>
+                </div>
+              </label>
+
+            </div>
+          </div>
+
+          {{-- STEPPER KAPASITAS --}}
+          <div class="form-group" style="margin-top:18px">
+            <label class="form-label">Kapasitas Penumpang</label>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+              <div class="passenger-selector">
+                <button type="button" class="passenger-btn" id="btnMinus"
+                        onclick="changePassenger(-1)">−</button>
+                <div class="passenger-val" id="passengerVal">
+                  {{ auth()->user()->max_passenger ?? 4 }}
+                </div>
+                <button type="button" class="passenger-btn" id="btnPlus"
+                        onclick="changePassenger(1)">+</button>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--text-main)">
+                  <span id="passengerLabel">
+                    @php
+                      $mp = auth()->user()->max_passenger ?? 4;
+                    @endphp
+                    {{ $mp }} Penumpang
+                  </span>
+                </div>
+                <div class="passenger-hint" id="passengerHint">
+                  @if((auth()->user()->car_type ?? 'standar') === 'standar')
+                    Standar: minimum 1, maksimum 4 penumpang
+                  @else
+                    XL: minimum 5, maksimum 7 penumpang
+                  @endif
+                </div>
+              </div>
+            </div>
+            <input type="hidden" name="max_passenger" id="maxPassengerInput"
+                   value="{{ auth()->user()->max_passenger ?? 4 }}">
+          </div>
+
+          {{-- INFO BOX --}}
+          <div class="capacity-info">
+            <div class="capacity-info-icon">ℹ️</div>
+            <div>
+              <div class="capacity-info-title">Cara kerjanya</div>
+              <div class="capacity-info-sub" id="capacityInfoText">
+                @if((auth()->user()->car_type ?? 'standar') === 'standar')
+                  Kamu akan menerima order <strong>Mobil Standar</strong> dengan penumpang
+                  sesuai atau di bawah kapasitasmu. Order Mobil XL tidak akan muncul.
+                @else
+                  Kamu akan menerima order <strong>Mobil XL</strong> dengan penumpang
+                  sesuai atau di bawah kapasitasmu. Order Mobil Standar tidak akan muncul.
+                @endif
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <button type="submit" class="btn-save">💾 Simpan Pengaturan Mobil</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    @endif
+
     {{-- GANTI PASSWORD --}}
     <div class="form-card fade-in">
       <div class="card-header">🔒 Ganti Password</div>
@@ -424,7 +590,6 @@
             </div>
           </div>
 
-          {{-- Password strength --}}
           <div id="strengthWrap" style="display:none;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
               <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px">Kekuatan</span>
@@ -445,6 +610,84 @@
 
 
 <script>
+/* ── CAR TYPE + PASSENGER STEPPER ── */
+let currentCarType = document.querySelector('input[name="car_type"]:checked')?.value || 'standar';
+
+function getMinMax(carType) {
+  return carType === 'xl' ? { min: 5, max: 7 } : { min: 1, max: 4 };
+}
+
+function onCarTypeChange(carType) {
+  currentCarType = carType;
+  const { min, max } = getMinMax(carType);
+
+  // Perbarui tampilan kartu
+  ['cardStandar','cardXl'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.opacity = '1';
+  });
+
+  // Sesuaikan nilai stepper ke batas baru
+  const valEl   = document.getElementById('passengerVal');
+  const inputEl = document.getElementById('maxPassengerInput');
+  const hintEl  = document.getElementById('passengerHint');
+  const infoEl  = document.getElementById('capacityInfoText');
+
+  if (valEl) {
+    let val = parseInt(valEl.textContent);
+    val = Math.max(min, Math.min(max, val));
+    valEl.textContent = val;
+    if (inputEl) inputEl.value = val;
+  }
+
+  if (hintEl) {
+    hintEl.textContent = carType === 'standar'
+      ? 'Standar: minimum 1, maksimum 4 penumpang'
+      : 'XL: minimum 5, maksimum 7 penumpang';
+  }
+
+  if (infoEl) {
+    infoEl.innerHTML = carType === 'standar'
+      ? 'Kamu akan menerima order <strong>Mobil Standar</strong> dengan penumpang sesuai atau di bawah kapasitasmu. Order Mobil XL tidak akan muncul.'
+      : 'Kamu akan menerima order <strong>Mobil XL</strong> dengan penumpang sesuai atau di bawah kapasitasmu. Order Mobil Standar tidak akan muncul.';
+  }
+
+  updateStepperButtons();
+}
+
+function changePassenger(delta) {
+  const { min, max } = getMinMax(currentCarType);
+  const valEl   = document.getElementById('passengerVal');
+  const lblEl   = document.getElementById('passengerLabel');
+  const inputEl = document.getElementById('maxPassengerInput');
+
+  if (!valEl) return;
+
+  let val = parseInt(valEl.textContent) + delta;
+  val = Math.max(min, Math.min(max, val));
+
+  valEl.textContent = val;
+  if (lblEl)   lblEl.textContent = val + ' Penumpang';
+  if (inputEl) inputEl.value     = val;
+
+  updateStepperButtons();
+}
+
+function updateStepperButtons() {
+  const { min, max } = getMinMax(currentCarType);
+  const val    = parseInt(document.getElementById('passengerVal')?.textContent || 1);
+  const btnMin = document.getElementById('btnMinus');
+  const btnPlus= document.getElementById('btnPlus');
+  if (btnMin)  btnMin.disabled  = val <= min;
+  if (btnPlus) btnPlus.disabled = val >= max;
+}
+
+// Inisialisasi saat halaman load
+(function initPassenger() {
+  if (!document.getElementById('passengerVal')) return;
+  onCarTypeChange(currentCarType);
+})();
+
 /* ── PHOTO PREVIEW + UPLOAD ── */
 function previewAndUploadPhoto(input) {
   if (!input.files || !input.files[0]) return;
@@ -456,11 +699,9 @@ function previewAndUploadPhoto(input) {
     return;
   }
 
-  /* Preview lokal */
   const reader = new FileReader();
   reader.onload = e => {
     const src = e.target.result;
-
     const previewCard  = document.getElementById('avatarPreviewCard');
     const fallbackCard = document.getElementById('avatarFallbackCard');
     if (previewCard) { previewCard.src = src; previewCard.style.display = 'block'; }
@@ -473,7 +714,6 @@ function previewAndUploadPhoto(input) {
   };
   reader.readAsDataURL(file);
 
-  /* AJAX upload */
   const formData = new FormData();
   formData.append('photo', file);
   formData.append('_token', document.querySelector('meta[name=csrf-token]').content);
@@ -508,7 +748,6 @@ function previewAndUploadPhoto(input) {
   };
 
   xhr.onerror = () => { label.textContent = '❌ Koneksi error.'; };
-
   xhr.send(formData);
 }
 

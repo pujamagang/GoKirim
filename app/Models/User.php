@@ -17,7 +17,8 @@ class User extends Authenticatable
         'role',
         'status',
         'vehicle_type', 
-        'plate_number',  
+        'plate_number', 
+        'max_passenger', 
         'photo',
     ];
 

@@ -123,6 +123,7 @@ Route::middleware(['auth'])->prefix('driver')->name('driver.')->group(function (
     Route::post('/orders/{id}/reject',   [DriverController::class, 'reject'])         ->name('reject');
     Route::post('/orders/{id}/complete', [DriverController::class, 'complete'])       ->name('complete');
     Route::post('/orders/{id}/bayar',    [DriverController::class, 'konfirmasiBayar'])->name('konfirmasi-bayar');
+    Route::patch('/kapasitas', [DriverController::class, 'updateKapasitas'])->name('kapasitas.update');
 
     // ── PENARIKAN SALDO ──
     Route::post('/withdrawal', [WithdrawalController::class, 'store'])->name('withdrawal.store');

@@ -80,7 +80,6 @@ class DriverController extends Controller
     */
     public function detail($id)
     {
-        // Detail ditampilkan via modal di halaman orders
         return redirect()->route('driver.orders');
     }
 
@@ -118,6 +117,8 @@ class DriverController extends Controller
             'sender_id'   => $driver->id,
             'sender_type' => 'driver',
             'message'     => "Halo! Saya " . $driver->name . ", driver Anda untuk pengiriman ini. Saya akan segera menuju lokasi Anda. Terima kasih telah menggunakan GoKirim! 🚚",
+            'is_read'     => false,
+            'expires_at'  => null,
         ]);
 
         return redirect()->route('driver.orders')
@@ -158,6 +159,8 @@ class DriverController extends Controller
             'sender_id'   => Auth::id(),
             'sender_type' => 'driver',
             'message'     => "Pengiriman telah selesai! Terima kasih telah menggunakan GoKirim. Jangan lupa berikan ulasan ya 😊",
+            'is_read'     => false,
+            'expires_at'  => null,
         ]);
 
         return redirect()->route('driver.orders')
@@ -178,7 +181,6 @@ class DriverController extends Controller
 
         $order->update(['payment_confirmed' => true]);
 
-        // ✅ FIX: redirect ke driver.orders bukan driver.detail
         return redirect()->route('driver.orders')
                          ->with('success', '✅ Pembayaran dikonfirmasi! Lanjutkan perjalanan.');
     }
@@ -274,12 +276,14 @@ class DriverController extends Controller
     /*
     |--------------------------------------------------------------------------
     | CHAT — halaman utama
+    | ↓ DIUBAH: hanya order aktif yang muncul di panel chat
+    |   order selesai/batal otomatis hilang dari list
     |--------------------------------------------------------------------------
     */
     public function chat()
     {
         $activeOrders = Order::where('driver_id', Auth::id())
-            ->whereIn('status', ['diproses', 'selesai'])
+            ->whereIn('status', ['diproses']) // ← hanya aktif
             ->with('user')
             ->latest()
             ->get();
@@ -297,6 +301,7 @@ class DriverController extends Controller
         $order = Order::where('driver_id', Auth::id())->findOrFail($orderId);
 
         $messages = Message::where('order_id', $orderId)
+            ->notExpired()
             ->orderBy('created_at', 'asc')
             ->get()
             ->map(fn($m) => [
@@ -332,11 +337,19 @@ class DriverController extends Controller
         $order = Order::where('driver_id', Auth::id())
             ->findOrFail($request->order_id);
 
+        if (in_array($order->status, ['selesai', 'batal'])) {
+            return response()->json([
+                'message' => 'Tidak dapat mengirim pesan. Order sudah ' . $order->status . '.',
+            ], 403);
+        }
+
         $message = Message::create([
             'order_id'    => $order->id,
             'sender_id'   => Auth::id(),
             'sender_type' => 'driver',
             'message'     => $request->message,
+            'is_read'     => false,
+            'expires_at'  => null,
         ]);
 
         return response()->json([
@@ -346,8 +359,28 @@ class DriverController extends Controller
                 'sender_id'   => $message->sender_id,
                 'sender_type' => $message->sender_type,
                 'message'     => $message->message,
+                'is_read'     => $message->is_read,
                 'created_at'  => $message->created_at->toISOString(),
             ],
+        ], 201);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CHAT — status order + expires_at
+    |--------------------------------------------------------------------------
+    */
+    public function getOrderStatus($orderId)
+    {
+        $order = Order::where('driver_id', Auth::id())->findOrFail($orderId);
+
+        $expiresAt = Message::where('order_id', $orderId)
+            ->whereNotNull('expires_at')
+            ->value('expires_at');
+
+        return response()->json([
+            'status'     => $order->status,
+            'expires_at' => $expiresAt,
         ]);
     }
 
@@ -422,6 +455,40 @@ class DriverController extends Controller
         Auth::user()->update($request->only('name', 'email', 'phone'));
 
         return back()->with('status', 'profile-updated');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE KAPASITAS PENUMPANG (terpisah dari profil)
+    |--------------------------------------------------------------------------
+    */
+    public function updateKapasitas(Request $request)
+    {
+        $request->validate([
+            'car_type'      => ['required', 'in:standar,xl'],
+            'max_passenger' => ['required', 'integer', 'min:1', 'max:7'],
+        ]);
+
+        if (Auth::user()->vehicle_type !== 'mobil') {
+            return back()->with('error', 'Fitur ini hanya untuk driver mobil.');
+        }
+
+        // Batasi max_passenger sesuai tipe mobil
+        $carType      = $request->car_type;
+        $maxPassenger = (int) $request->max_passenger;
+
+        if ($carType === 'standar') {
+            $maxPassenger = min($maxPassenger, 4); // standar maks 4
+        } else {
+            $maxPassenger = min(max($maxPassenger, 5), 7); // xl antara 5-7
+        }
+
+        Auth::user()->update([
+            'car_type'      => $carType,
+            'max_passenger' => $maxPassenger,
+        ]);
+
+        return back()->with('status', 'kapasitas-updated');
     }
 
     /*
@@ -531,6 +598,23 @@ class DriverController extends Controller
                             $vehicle->whereNull('vehicle_type')
                                     ->orWhere('vehicle_type', '')
                                     ->orWhere('vehicle_type', $driver->vehicle_type);
+                        })
+                        ->where(function ($carFilter) use ($driver) {
+                            // Jika driver tidak pakai mobil, skip filter mobil
+                            $carFilter->where(function ($q2) use ($driver) {
+                                $q2->where('vehicle_type', '!=', 'mobil')
+                                   ->orWhereNull('vehicle_type');
+                            })->orWhere(function ($q2) use ($driver) {
+                                // Order mobil: cocokkan car_type driver
+                                $q2->where('vehicle_type', 'mobil')
+                                   ->where(function ($q3) use ($driver) {
+                                       // Jika order tidak set car_type → tampil ke semua driver mobil
+                                       $q3->whereNull('car_type')
+                                          ->orWhere('car_type', $driver->car_type ?? 'standar');
+                                   })
+                                   // Filter kapasitas penumpang
+                                   ->where('passenger_count', '<=', $driver->max_passenger ?? 4);
+                            });
                         });
             });
         })->orWhere(function ($q) use ($driver) {

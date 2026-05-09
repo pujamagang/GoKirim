@@ -9,25 +9,33 @@ class Message extends Model
     protected $fillable = [
         'order_id',
         'sender_id',
-        'sender_type', 
         'message',
         'is_read',
+        'expires_at',
     ];
 
     protected $casts = [
         'is_read'    => 'boolean',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
+    // ── Relasi ──────────────────────────────────────────────
     public function order()
     {
         return $this->belongsTo(Order::class);
     }
 
-    // sender_id merujuk ke tabel users (baik customer maupun driver)
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    // ── Scope: hanya pesan yang belum expired ────────────────
+    public function scopeNotExpired($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('expires_at')
+              ->orWhere('expires_at', '>', now());
+        });
     }
 }

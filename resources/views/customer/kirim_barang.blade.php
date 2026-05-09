@@ -5,6 +5,9 @@
 @section('content')
 
 <style>
+  /* ══════════════════════════════════════════════
+     BASE & LAYOUT
+  ══════════════════════════════════════════════ */
   .form-wrap { max-width: 740px; }
   .page-header { margin-bottom: 24px; }
   .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
@@ -15,7 +18,10 @@
   .form-body { padding: 22px; }
 
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media(max-width:600px){ .form-row{ grid-template-columns: 1fr; } }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media(max-width:600px){
+    .form-row, .form-row-3 { grid-template-columns: 1fr !important; }
+  }
 
   .form-group { margin-bottom: 16px; }
   .form-group:last-child { margin-bottom: 0; }
@@ -25,7 +31,20 @@
   .form-control:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,0.12); background: #fff; }
   textarea.form-control { resize: vertical; min-height: 90px; }
 
-  /* ── Lokasi Input ── */
+  /* ══════════════════════════════════════════════
+     INPUT DENGAN SUFFIX (kg)
+  ══════════════════════════════════════════════ */
+  .input-suffix-wrap { position: relative; }
+  .input-suffix-wrap .form-control { padding-right: 42px; }
+  .input-suffix {
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--text-muted); font-weight: 700;
+    pointer-events: none; user-select: none;
+  }
+
+  /* ══════════════════════════════════════════════
+     LOKASI INPUT
+  ══════════════════════════════════════════════ */
   .loc-wrap { position: relative; margin-bottom: 12px; }
   .loc-wrap:last-child { margin-bottom: 0; }
   .loc-badge {
@@ -67,10 +86,7 @@
   .ac-loading { padding: 14px; text-align: center; font-size: 13px; color: var(--text-muted); }
 
   /* Koneksi titik penjemputan-tujuan */
-  .loc-connector {
-    display: flex; align-items: center; gap: 10px;
-    padding: 4px 0 4px 21px; margin: -4px 0;
-  }
+  .loc-connector { display: flex; align-items: center; gap: 10px; padding: 4px 0 4px 21px; margin: -4px 0; }
   .loc-connector-line {
     width: 2px; height: 20px; background: repeating-linear-gradient(
       to bottom, #CBD5E1 0, #CBD5E1 4px, transparent 4px, transparent 8px
@@ -78,7 +94,9 @@
     margin-left: 10px;
   }
 
-  /* ── Peta ── */
+  /* ══════════════════════════════════════════════
+     PETA
+  ══════════════════════════════════════════════ */
   #mapBox {
     width: 100%; height: 240px; border-radius: 12px;
     border: 1.5px solid var(--border); margin-top: 16px;
@@ -86,7 +104,9 @@
   }
   #mapBox.show { display: block; }
 
-  /* ── Jarak card ── */
+  /* ══════════════════════════════════════════════
+     JARAK CARD
+  ══════════════════════════════════════════════ */
   .distance-card {
     background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
     border: 1.5px solid #86EFAC; border-radius: 12px;
@@ -107,7 +127,9 @@
     display: flex; align-items: center; gap: 10px; margin-top: 14px;
   }
 
-  /* ── Kendaraan ── */
+  /* ══════════════════════════════════════════════
+     KENDARAAN & PEMBAYARAN
+  ══════════════════════════════════════════════ */
   .vehicle-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .vehicle-opt   { display: none; }
   .vehicle-label { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-base); cursor: pointer; transition: all .2s; }
@@ -118,7 +140,9 @@
 
   .payment-info { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: var(--bg-base); border: 1.5px solid var(--border); font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
-  /* ── Voucher ── */
+  /* ══════════════════════════════════════════════
+     VOUCHER
+  ══════════════════════════════════════════════ */
   .voucher-row { display: flex; gap: 8px; }
   .voucher-code-input { flex: 1; background: var(--bg-base); border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; color: var(--text-main); outline: none; transition: border-color .2s; text-transform: uppercase; letter-spacing: 1px; }
   .voucher-code-input::placeholder { text-transform: none; letter-spacing: 0; color: #A3B9AC; }
@@ -136,13 +160,70 @@
   .voucher-chip.active { border-color: var(--green-500); background: #F0FDF4; color: var(--green-700,#15803d); }
   .voucher-empty { font-size: 12.5px; color: var(--text-muted); font-style: italic; }
 
-  /* ── Price box ── */
+  /* ══════════════════════════════════════════════
+     PRICE BOX
+  ══════════════════════════════════════════════ */
   .price-box { background: linear-gradient(135deg, var(--green-600), var(--green-800)); border-radius: var(--radius); padding: 20px 24px; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .price-label { font-size: 12px; opacity: .75; font-weight: 600; margin-bottom: 4px; }
   .price-orig  { font-size: 13px; opacity: .65; text-decoration: line-through; margin-bottom: 2px; display: none; }
   .price-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
   .price-note  { font-size: 11px; opacity: .65; margin-top: 3px; }
   .discount-badge { display: none; margin-top: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; }
+
+  /* ══════════════════════════════════════════════
+     WEIGHT BADGE di price box
+  ══════════════════════════════════════════════ */
+  .weight-badge {
+    display: none; margin-top: 5px;
+    background: rgba(255,255,255,0.15); border-radius: 999px;
+    padding: 3px 10px; font-size: 11px; font-weight: 600;
+    align-items: center; gap: 4px;
+  }
+  .weight-badge.show { display: inline-flex; }
+
+  /* ══════════════════════════════════════════════
+     CATATAN LOKASI
+  ══════════════════════════════════════════════ */
+  .loc-note-wrap { margin-top: 8px; position: relative; }
+  .loc-note-wrap textarea.form-control {
+    font-size: 12.5px; padding: 9px 13px 9px 36px;
+    border-radius: 9px; border-style: dashed;
+    color: var(--text-muted); background: var(--bg-base);
+    resize: none; height: 38px; min-height: unset;
+    overflow: hidden; line-height: 1.5;
+    transition: height .25s ease, border-color .2s, box-shadow .2s, background .2s;
+  }
+  .loc-note-wrap textarea.form-control:focus {
+    height: 72px; overflow: auto; border-style: solid;
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.10);
+    background: #fff; color: var(--text-main);
+  }
+  .loc-note-wrap textarea.form-control::placeholder { color: #B0C4BB; font-style: italic; }
+  .loc-note-icon {
+    position: absolute; left: 11px; top: 10px;
+    font-size: 13px; pointer-events: none; opacity: .45;
+  }
+
+  /* ══════════════════════════════════════════════
+     WEIGHT WARNING
+  ══════════════════════════════════════════════ */
+  .weight-warning {
+    display: none; margin-top: 10px;
+    background: #FFF7ED; border: 1.5px solid #FED7AA;
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12.5px; font-weight: 600; color: #C2410C;
+    align-items: center; gap: 8px;
+  }
+  .weight-warning.show { display: flex; }
+  .weight-surcharge {
+    display: none; margin-top: 10px;
+    background: #FFF7ED; border: 1.5px solid #FED7AA;
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12.5px; color: #92400E;
+    align-items: center; gap: 8px;
+  }
+  .weight-surcharge.show { display: flex; }
 
   .btn-submit { width: 100%; padding: 13px; border-radius: 11px; border: none; background: linear-gradient(135deg, var(--green-500), var(--green-700)); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer; box-shadow: 0 4px 14px rgba(22,163,74,0.30); transition: transform .2s, box-shadow .2s; }
   .btn-submit:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(22,163,74,0.38); }
@@ -181,7 +262,9 @@
   <form method="POST" action="{{ route('kirim-barang.store') }}" id="kirimForm">
     @csrf
 
-    {{-- ═══ LOKASI ═══ --}}
+    {{-- ═══════════════════════════════════════
+         LOKASI
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">📍 Titik Penjemputan & Tujuan</div>
       <div class="form-body">
@@ -195,6 +278,14 @@
             value="{{ old('pickup_location') }}" autocomplete="off" required>
           <button type="button" class="loc-clear" onclick="clearLoc('pickup')">✕</button>
           <div class="autocomplete-list" id="acPickup"></div>
+        </div>
+
+        {{-- Catatan penjemputan --}}
+        <div class="loc-note-wrap">
+          <span class="loc-note-icon">📝</span>
+          <textarea name="pickup_note" class="form-control"
+            placeholder="Catatan detail penjemputan: nomor rumah, lantai, patokan, dll..."
+            rows="1">{{ old('pickup_note') }}</textarea>
         </div>
 
         {{-- Garis penghubung --}}
@@ -211,6 +302,14 @@
             value="{{ old('destination') }}" autocomplete="off" required>
           <button type="button" class="loc-clear" onclick="clearLoc('dest')">✕</button>
           <div class="autocomplete-list" id="acDest"></div>
+        </div>
+
+        {{-- Catatan tujuan --}}
+        <div class="loc-note-wrap">
+          <span class="loc-note-icon">📝</span>
+          <textarea name="dest_note" class="form-control"
+            placeholder="Catatan detail tujuan: nomor rumah, lantai, nama gedung, patokan, dll..."
+            rows="1">{{ old('dest_note') }}</textarea>
         </div>
 
         {{-- Peta Leaflet --}}
@@ -233,30 +332,55 @@
         </div>
 
         {{-- Hidden fields ke controller --}}
-        <input type="hidden" name="distance"      id="distanceHidden" value="{{ old('distance', 1) }}">
-        <input type="hidden" name="pickup_lat"    id="pickupLat"      value="">
-        <input type="hidden" name="pickup_lng"    id="pickupLng"      value="">
-        <input type="hidden" name="dest_lat"      id="destLat"        value="">
-        <input type="hidden" name="dest_lng"      id="destLng"        value="">
+        <input type="hidden" name="distance"   id="distanceHidden" value="{{ old('distance', 1) }}">
+        <input type="hidden" name="pickup_lat" id="pickupLat"      value="">
+        <input type="hidden" name="pickup_lng" id="pickupLng"      value="">
+        <input type="hidden" name="dest_lat"   id="destLat"        value="">
+        <input type="hidden" name="dest_lng"   id="destLng"        value="">
       </div>
     </div>
 
-    {{-- ═══ DETAIL BARANG ═══ --}}
+    {{-- ═══════════════════════════════════════
+         DETAIL BARANG
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">📋 Detail Barang</div>
       <div class="form-body">
-        <div class="form-row">
+
+        <div class="form-row-3">
+          {{-- Nama Barang --}}
           <div class="form-group">
             <label class="form-label">Nama Barang</label>
             <input type="text" name="item_name" class="form-control"
-              placeholder="Cth: Dokumen, Makanan, Elektronik" value="{{ old('item_name') }}" required>
+              placeholder="Cth: Dokumen, Makanan" value="{{ old('item_name') }}" required>
           </div>
+
+          {{-- Berat Barang --}}
+          <div class="form-group">
+            <label class="form-label">Berat Barang</label>
+            <div class="input-suffix-wrap">
+              <input type="number" name="weight_kg" id="weightKg" class="form-control"
+                placeholder="0.0" min="0.1" max="9999" step="0.1"
+                value="{{ old('weight_kg') }}" required
+                oninput="updatePrice()">
+              <span class="input-suffix">kg</span>
+            </div>
+            <div class="weight-warning" id="weightWarning">
+              ⚠️ <span id="weightWarningText"></span>
+            </div>
+            <div class="weight-surcharge" id="weightSurcharge">
+              📦 <span id="weightSurchargeText"></span>
+            </div>
+          </div>
+
+          {{-- Nama Penerima --}}
           <div class="form-group">
             <label class="form-label">Nama Penerima</label>
             <input type="text" name="receiver_name" class="form-control"
               placeholder="Nama lengkap penerima" value="{{ old('receiver_name') }}" required>
           </div>
         </div>
+
         <div class="form-group" style="margin-bottom:0">
           <label class="form-label">Catatan (opsional)</label>
           <textarea name="notes" class="form-control"
@@ -265,7 +389,9 @@
       </div>
     </div>
 
-    {{-- ═══ KENDARAAN ═══ --}}
+    {{-- ═══════════════════════════════════════
+         KENDARAAN
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">🚗 Pilih Kendaraan</div>
       <div class="form-body">
@@ -275,7 +401,10 @@
               class="vehicle-opt" {{ old('vehicle_type','motor')=='motor'?'checked':'' }} onchange="updatePrice()">
             <label for="v-motor" class="vehicle-label">
               <span class="vehicle-icon">🏍️</span>
-              <div><div class="vehicle-name">Motor</div><div class="vehicle-price">Rp 2.000/km · Barang kecil</div></div>
+              <div>
+                <div class="vehicle-name">Motor</div>
+                <div class="vehicle-price">Rp 2.000/km · Maks 15 kg</div>
+              </div>
             </label>
           </div>
           <div>
@@ -283,14 +412,19 @@
               class="vehicle-opt" {{ old('vehicle_type')=='mobil'?'checked':'' }} onchange="updatePrice()">
             <label for="v-mobil" class="vehicle-label">
               <span class="vehicle-icon">🚗</span>
-              <div><div class="vehicle-name">Mobil</div><div class="vehicle-price">Rp 5.000/km · Barang besar</div></div>
+              <div>
+                <div class="vehicle-name">Mobil</div>
+                <div class="vehicle-price">Rp 5.000/km · Maks 75 kg</div>
+              </div>
             </label>
           </div>
         </div>
       </div>
     </div>
 
-    {{-- ═══ PEMBAYARAN ═══ --}}
+    {{-- ═══════════════════════════════════════
+         PEMBAYARAN
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">💳 Metode Pembayaran</div>
       <div class="form-body">
@@ -298,26 +432,34 @@
           <div>
             <input type="radio" name="payment_method" id="p-cash" value="cash"
               class="vehicle-opt" {{ old('payment_method','cash')=='cash'?'checked':'' }} onchange="updatePaymentInfo()">
-            <label for="p-cash" class="vehicle-label"><span class="vehicle-icon">💵</span>
-              <div><div class="vehicle-name">Tunai</div><div class="vehicle-price">Bayar ke driver</div></div></label>
+            <label for="p-cash" class="vehicle-label">
+              <span class="vehicle-icon">💵</span>
+              <div><div class="vehicle-name">Tunai</div><div class="vehicle-price">Bayar ke driver</div></div>
+            </label>
           </div>
           <div>
             <input type="radio" name="payment_method" id="p-transfer" value="transfer"
               class="vehicle-opt" {{ old('payment_method')=='transfer'?'checked':'' }} onchange="updatePaymentInfo()">
-            <label for="p-transfer" class="vehicle-label"><span class="vehicle-icon">🏦</span>
-              <div><div class="vehicle-name">Transfer Bank</div><div class="vehicle-price">BRI, BCA, Mandiri</div></div></label>
+            <label for="p-transfer" class="vehicle-label">
+              <span class="vehicle-icon">🏦</span>
+              <div><div class="vehicle-name">Transfer Bank</div><div class="vehicle-price">BRI, BCA, Mandiri</div></div>
+            </label>
           </div>
           <div>
             <input type="radio" name="payment_method" id="p-ewallet" value="ewallet"
               class="vehicle-opt" {{ old('payment_method')=='ewallet'?'checked':'' }} onchange="updatePaymentInfo()">
-            <label for="p-ewallet" class="vehicle-label"><span class="vehicle-icon">📱</span>
-              <div><div class="vehicle-name">E-Wallet</div><div class="vehicle-price">GoPay, OVO, DANA</div></div></label>
+            <label for="p-ewallet" class="vehicle-label">
+              <span class="vehicle-icon">📱</span>
+              <div><div class="vehicle-name">E-Wallet</div><div class="vehicle-price">GoPay, OVO, DANA</div></div>
+            </label>
           </div>
           <div>
             <input type="radio" name="payment_method" id="p-qris" value="qris"
               class="vehicle-opt" {{ old('payment_method')=='qris'?'checked':'' }} onchange="updatePaymentInfo()">
-            <label for="p-qris" class="vehicle-label"><span class="vehicle-icon">⬛</span>
-              <div><div class="vehicle-name">QRIS</div><div class="vehicle-price">Scan & bayar</div></div></label>
+            <label for="p-qris" class="vehicle-label">
+              <span class="vehicle-icon">⬛</span>
+              <div><div class="vehicle-name">QRIS</div><div class="vehicle-price">Scan & bayar</div></div>
+            </label>
           </div>
         </div>
         <div class="payment-info" id="paymentInfo">
@@ -326,7 +468,9 @@
       </div>
     </div>
 
-    {{-- ═══ VOUCHER ═══ --}}
+    {{-- ═══════════════════════════════════════
+         VOUCHER
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">🎟️ Voucher Diskon</div>
       <div class="form-body">
@@ -361,7 +505,9 @@
       </div>
     </div>
 
-    {{-- ═══ HARGA ═══ --}}
+    {{-- ═══════════════════════════════════════
+         HARGA
+    ════════════════════════════════════════ --}}
     <div class="price-box fade-in">
       <div>
         <div class="price-label">Estimasi Harga</div>
@@ -369,6 +515,7 @@
         <div class="price-value" id="priceDisplay">–</div>
         <div class="price-note"  id="priceNote">Isi lokasi untuk kalkulasi harga</div>
         <div class="discount-badge" id="discountBadge"></div>
+        <div class="weight-badge"   id="weightBadge">⚖️ <span id="weightBadgeText"></span></div>
       </div>
       <div style="font-size:40px;opacity:.25">💰</div>
     </div>
@@ -419,13 +566,12 @@ let acTimer        = {};
 // ══════════════════════════════════════════════════
 function initMap() {
   map = L.map('mapBox', { zoomControl: true, attributionControl: false })
-    .setView([-7.7956, 110.3695], 13);   // default: Jogja
+    .setView([-7.7956, 110.3695], 13);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
   }).addTo(map);
 
-  // Icon custom
   window.iconGreen = L.divIcon({
     html: '<div style="background:#16A34A;color:#fff;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></div>',
     iconSize: [28, 28], iconAnchor: [14, 28], className: ''
@@ -439,7 +585,7 @@ function initMap() {
 document.addEventListener('DOMContentLoaded', initMap);
 
 // ══════════════════════════════════════════════════
-// AUTOCOMPLETE — Nominatim (OpenStreetMap, GRATIS)
+// AUTOCOMPLETE — Nominatim
 // ══════════════════════════════════════════════════
 function setupAutocomplete(inputId, listId, type) {
   const input = document.getElementById(inputId);
@@ -449,21 +595,17 @@ function setupAutocomplete(inputId, listId, type) {
     clearTimeout(acTimer[type]);
     const q = input.value.trim();
     if (q.length < 3) { list.classList.remove('open'); return; }
-
-    // Debounce 400ms agar tidak spam request
     acTimer[type] = setTimeout(() => searchPlace(q, list, type), 400);
   });
 
-  // Tutup dropdown saat klik luar
   document.addEventListener('click', e => {
     if (!input.contains(e.target) && !list.contains(e.target)) {
       list.classList.remove('open');
     }
   });
 
-  // Navigasi keyboard
   input.addEventListener('keydown', e => {
-    const items = list.querySelectorAll('.ac-item');
+    const items  = list.querySelectorAll('.ac-item');
     const active = list.querySelector('.ac-item.active');
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -487,11 +629,9 @@ async function searchPlace(query, list, type) {
   list.classList.add('open');
 
   try {
-    // Batasi pencarian di Indonesia, prioritaskan area Jawa/Indonesia
     const url = `https://nominatim.openstreetmap.org/search?` +
       `q=${encodeURIComponent(query + ' Indonesia')}&` +
-      `format=json&limit=6&addressdetails=1&` +
-      `countrycodes=id&accept-language=id`;
+      `format=json&limit=6&addressdetails=1&countrycodes=id&accept-language=id`;
 
     const res  = await fetch(url, { headers: { 'Accept-Language': 'id' } });
     const data = await res.json();
@@ -565,14 +705,11 @@ function selectPlace(type, coord, label) {
       .bindPopup('🔴 <b>Tujuan</b><br>' + label);
   }
 
-  // Tampilkan peta
   document.getElementById('mapBox').classList.add('show');
   setTimeout(() => map.invalidateSize(), 100);
 
-  // Jika kedua titik sudah ada → hitung rute
   if (pickupCoord && destCoord) {
     calcRoute();
-    // Fit peta agar kedua marker terlihat
     map.fitBounds([
       [pickupCoord.lat, pickupCoord.lng],
       [destCoord.lat, destCoord.lng]
@@ -605,7 +742,7 @@ function clearLoc(type) {
 }
 
 // ══════════════════════════════════════════════════
-// HITUNG RUTE — OSRM (gratis, tanpa API key)
+// HITUNG RUTE — OSRM
 // ══════════════════════════════════════════════════
 async function calcRoute() {
   if (!pickupCoord || !destCoord) return;
@@ -630,23 +767,18 @@ async function calcRoute() {
     }
 
     const route = data.routes[0];
+    distanceKm  = Math.ceil(route.distance / 100) / 10;
 
-    // Jarak dalam km (dibulatkan ke atas 0.1 km)
-    distanceKm = Math.ceil(route.distance / 100) / 10;
-
-    // Estimasi waktu
     const totalMenit = Math.ceil(route.duration / 60);
     const durText = totalMenit >= 60
       ? Math.floor(totalMenit / 60) + ' jam ' + (totalMenit % 60) + ' menit'
       : totalMenit + ' menit';
 
-    // Gambar rute di peta
     if (routeLayer) map.removeLayer(routeLayer);
     routeLayer = L.geoJSON(route.geometry, {
       style: { color: '#16A34A', weight: 5, opacity: .85 }
     }).addTo(map);
 
-    // Update UI jarak
     document.getElementById('distPlaceholder').style.display = 'none';
     document.getElementById('distCard').classList.add('show');
     document.getElementById('distKm').textContent  = distanceKm + ' km';
@@ -654,9 +786,7 @@ async function calcRoute() {
     document.getElementById('distSub').textContent =
       pickupCoord.label.split(',')[0] + ' → ' + destCoord.label.split(',')[0];
 
-    // Simpan ke hidden
     document.getElementById('distanceHidden').value = distanceKm;
-
     updatePrice();
   } catch (err) {
     document.getElementById('distPlaceholder').textContent =
@@ -668,25 +798,76 @@ async function calcRoute() {
 // ══════════════════════════════════════════════════
 // KALKULASI HARGA
 // ══════════════════════════════════════════════════
-function updatePrice() {
-  const km      = distanceKm;
-  const isMobil = document.getElementById('v-mobil').checked;
-  const rate    = isMobil ? 5000 : 2000;
-  const label   = isMobil ? 'Rp 5.000/km' : 'Rp 2.000/km';
-  const btn     = document.getElementById('submitBtn');
 
+// Konfigurasi berat & tarif tambahan
+const VEHICLE_CONFIG = {
+  motor: { rate: 2000, maxKg: 15,  label: 'Rp 2.000/km' },
+  mobil: { rate: 5000, maxKg: 75,  label: 'Rp 5.000/km' },
+};
+const SURCHARGE_PER_KG = 2000; // Rp per kg kelebihan
+
+function updatePrice() {
+  const isMobil  = document.getElementById('v-mobil').checked;
+  const vType    = isMobil ? 'mobil' : 'motor';
+  const cfg      = VEHICLE_CONFIG[vType];
+  const km       = distanceKm;
+  const btn      = document.getElementById('submitBtn');
+
+  // ── Berat ──
+  const kg           = parseFloat(document.getElementById('weightKg')?.value) || 0;
+  const kgBadge      = document.getElementById('weightBadge');
+  const kgText       = document.getElementById('weightBadgeText');
+  const warnEl       = document.getElementById('weightWarning');
+  const warnText     = document.getElementById('weightWarningText');
+  const surchargeEl  = document.getElementById('weightSurcharge');
+  const surchargeText= document.getElementById('weightSurchargeText');
+
+  // Reset warning
+  warnEl.classList.remove('show');
+  surchargeEl.classList.remove('show');
+
+  let surchargeKg   = 0;
+  let surchargeRp   = 0;
+
+  if (kg > 0) {
+    kgText.textContent = kg + ' kg';
+    kgBadge.classList.add('show');
+
+    if (kg > cfg.maxKg) {
+      surchargeKg = Math.ceil(kg - cfg.maxKg);   // dibulatkan ke atas
+      surchargeRp = surchargeKg * SURCHARGE_PER_KG;
+
+      warnText.textContent =
+        `Berat melebihi batas ${vType} (maks ${cfg.maxKg} kg). `
+        + `Kelebihan ${(kg - cfg.maxKg).toFixed(1)} kg → dibulatkan jadi ${surchargeKg} kg.`;
+      warnEl.classList.add('show');
+
+      surchargeText.textContent =
+        `Biaya kelebihan berat: ${surchargeKg} kg × Rp 2.000 = Rp ${surchargeRp.toLocaleString('id-ID')}`;
+      surchargeEl.classList.add('show');
+    }
+  } else {
+    kgBadge.classList.remove('show');
+  }
+
+  // ── Blokir submit jika berat belum diisi ──
   if (km <= 0) {
     document.getElementById('priceDisplay').textContent    = '–';
     document.getElementById('priceNote').textContent       = 'Isi lokasi untuk kalkulasi harga';
     document.getElementById('priceOrig').style.display     = 'none';
     document.getElementById('discountBadge').style.display = 'none';
     document.getElementById('finalPrice').value            = 0;
-    btn.disabled = true; return;
+    btn.disabled = true;
+    return;
   }
 
   btn.disabled = false;
-  const base = Math.round(km * rate);
-  let final  = base, disc = 0;
+
+  // ── Hitung harga ──
+  const baseKm   = Math.round(km * cfg.rate);   // biaya jarak
+  const base     = baseKm + surchargeRp;         // total sebelum diskon
+  let   final    = base;
+  let   disc     = 0;
 
   if (appliedVoucher) {
     if (base < appliedVoucher.min_order) {
@@ -700,8 +881,14 @@ function updatePrice() {
     final = base - disc;
   }
 
+  // ── Tampilkan harga ──
   document.getElementById('priceDisplay').textContent = 'Rp ' + final.toLocaleString('id-ID');
-  document.getElementById('priceNote').textContent    = km + ' km × ' + label;
+
+  // Baris info: jarak + tarif + berat (+ surcharge jika ada)
+  let noteArr = [`${km} km × ${cfg.label}`];
+  if (kg > 0) noteArr.push(`⚖️ ${kg} kg`);
+  if (surchargeRp > 0) noteArr.push(`+Rp ${surchargeRp.toLocaleString('id-ID')} (kelebihan berat)`);
+  document.getElementById('priceNote').textContent = noteArr.join(' · ');
 
   if (appliedVoucher && disc > 0) {
     document.getElementById('priceOrig').textContent       = 'Rp ' + base.toLocaleString('id-ID');
@@ -746,6 +933,7 @@ function useVoucherChip(code, el) {
   if (el) el.classList.add('active');
   applyVoucher();
 }
+
 function applyVoucher() {
   const code = document.getElementById('voucherInput').value.trim().toUpperCase();
   document.getElementById('voucherInput').value = code;
@@ -762,12 +950,14 @@ function applyVoucher() {
     (v.sisa_kuota < 5 ? ' (Sisa ' + v.sisa_kuota + ' kuota)' : ''));
   updatePrice();
 }
+
 function clearVoucher() {
   appliedVoucher = null;
   document.getElementById('voucherCode').value = '';
   document.querySelectorAll('.voucher-chip').forEach(c => c.classList.remove('active'));
   updatePrice();
 }
+
 function showVoucherStatus(type, msg) {
   const el = document.getElementById('voucherStatus');
   el.className = 'voucher-status ' + type;
@@ -778,7 +968,6 @@ function showVoucherStatus(type, msg) {
 // INIT
 // ══════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
-  // Setup autocomplete kedua input
   setupAutocomplete('pickupInput', 'acPickup', 'pickup');
   setupAutocomplete('destInput',   'acDest',   'dest');
 
@@ -788,6 +977,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('voucherInput').value = oldCode;
     appliedVoucher = { ...VOUCHERS[oldCode], code: oldCode };
   }
+
+  // Trigger updatePrice jika ada nilai berat dari old()
+  updatePrice();
 });
 </script>
 @endsection

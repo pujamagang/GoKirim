@@ -13,11 +13,6 @@ use App\Models\Voucher;
 
 class CustomerController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | HOME
-    |--------------------------------------------------------------------------
-    */
     public function home()
     {
         $userId = Auth::id();
@@ -46,11 +41,6 @@ class CustomerController extends Controller
         ));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | KIRIM BARANG
-    |--------------------------------------------------------------------------
-    */
     public function kirimBarang()
     {
         $vouchers = $this->getActiveVouchers();
@@ -66,6 +56,7 @@ class CustomerController extends Controller
             'receiver_name'   => 'required|string|max:255',
             'notes'           => 'nullable|string|max:500',
             'vehicle_type'    => 'required|in:motor,mobil',
+            'car_type'        => 'nullable|in:standar,xl',
             'payment_method'  => 'required|in:cash,transfer,ewallet,qris',
         ]);
 
@@ -84,6 +75,10 @@ class CustomerController extends Controller
             'receiver_name'   => $request->receiver_name,
             'notes'           => $request->notes,
             'vehicle_type'    => $request->vehicle_type,
+            // car_type hanya relevan jika pilih mobil
+            'car_type'        => $request->vehicle_type === 'mobil'
+                                  ? ($request->car_type ?? 'standar')
+                                  : null,
             'payment_method'  => $request->payment_method,
             'price'           => $finalPrice,
             'status'          => 'pending',
@@ -95,11 +90,6 @@ class CustomerController extends Controller
             ->with('success', 'Pesanan berhasil dibuat! Resi: ' . $resi . ' 🚀');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | ANTAR ORANG
-    |--------------------------------------------------------------------------
-    */
     public function antarOrang()
     {
         $vouchers = $this->getActiveVouchers();
@@ -109,27 +99,47 @@ class CustomerController extends Controller
     public function antarOrangStore(Request $request)
     {
         $request->validate([
-            'pickup_location' => 'required|string|max:255',
-            'destination'     => 'required|string|max:255',
-            'vehicle_type'    => 'required|in:motor,mobil',
-            'payment_method'  => 'required|in:cash,transfer,ewallet,qris',
+            'pickup_location'  => 'required|string|max:255',
+            'destination'      => 'required|string|max:255',
+            'vehicle_type'     => 'required|in:motor,mobil',
+            'car_type'         => 'nullable|in:standar,xl',
+            'payment_method'   => 'required|in:cash,transfer,ewallet,qris',
+            'passenger_count'  => 'nullable|integer|min:1|max:7',
         ]);
 
         [$basePrice, $discountAmount, $finalPrice, $voucherCode] =
             $this->calculatePrice($request);
 
+        // Tentukan car_type dan batasi passenger_count sesuai tipe mobil
+        $carType        = null;
+        $passengerCount = 1;
+
+        if ($request->vehicle_type === 'mobil') {
+            $carType        = $request->car_type ?? 'standar';
+            $passengerCount = (int) ($request->passenger_count ?? 1);
+
+            // Pastikan jumlah penumpang sesuai batas tipe mobil
+            if ($carType === 'standar') {
+                $passengerCount = min($passengerCount, 4);
+            } else {
+                $passengerCount = min(max($passengerCount, 1), 7);
+            }
+        }
+
         $resi  = 'ANT' . strtoupper(uniqid());
         $order = Order::create([
-            'user_id'         => Auth::id(),
-            'service_type'    => 'antar_orang',
-            'resi'            => $resi,
-            'pickup_location' => $request->pickup_location,
-            'destination'     => $request->destination,
-            'distance'        => (int) $request->distance,
-            'vehicle_type'    => $request->vehicle_type,
-            'payment_method'  => $request->payment_method,
-            'price'           => $finalPrice,
-            'status'          => 'pending',
+            'user_id'          => Auth::id(),
+            'service_type'     => 'antar_orang',
+            'resi'             => $resi,
+            'pickup_location'  => $request->pickup_location,
+            'destination'      => $request->destination,
+            'distance'         => (int) $request->distance,
+            'vehicle_type'     => $request->vehicle_type,
+            'car_type'         => $carType,
+            'payment_method'   => $request->payment_method,
+            'price'            => $finalPrice,
+            'status'           => 'pending',
+            'passenger_count'  => $passengerCount,
         ]);
 
         $this->createPaymentRecord($order);
@@ -138,11 +148,6 @@ class CustomerController extends Controller
             ->with('success', 'Pesanan berhasil dibuat! Resi: ' . $resi . ' 🚀');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PESANAN AKTIF
-    |--------------------------------------------------------------------------
-    */
     public function pesanan()
     {
         $orders = Order::where('user_id', Auth::id())
@@ -154,11 +159,6 @@ class CustomerController extends Controller
         return view('customer.pesanan', compact('orders'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | RIWAYAT
-    |--------------------------------------------------------------------------
-    */
     public function pesananHistory()
     {
         $orders = Order::where('user_id', Auth::id())
@@ -170,15 +170,10 @@ class CustomerController extends Controller
         return view('customer.riwayat', compact('orders'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | DETAIL PESANAN
-    |--------------------------------------------------------------------------
-    */
     public function detail($id)
     {
         $order = Order::where('user_id', Auth::id())
-            ->with(['driver', 'payment'])  // ← payment sudah di-load
+            ->with(['driver', 'payment'])
             ->findOrFail($id);
 
         $existingRating = null;
@@ -195,19 +190,12 @@ class CustomerController extends Controller
         ));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | KONFIRMASI BAYAR — DIPERBAIKI
-    | Hanya berlaku untuk cash. Non-cash WAJIB upload bukti dulu.
-    |--------------------------------------------------------------------------
-    */
     public function konfirmasiBayar(Request $request, $id)
     {
         $order = Order::where('user_id', Auth::id())
             ->with('payment')
             ->findOrFail($id);
 
-        // Cash: langsung lunas
         if ($order->payment_method === 'cash') {
             if ($order->payment) {
                 $order->payment->update([
@@ -220,7 +208,6 @@ class CustomerController extends Controller
             return back()->with('success', '✅ Pembayaran tunai berhasil dikonfirmasi!');
         }
 
-        // Non-cash: WAJIB ada bukti pembayaran dulu
         $payment = $order->payment;
 
         if (!$payment || !$payment->bukti_pembayaran) {
@@ -235,7 +222,6 @@ class CustomerController extends Controller
             return back()->with('info', '🔍 Bukti pembayaran sedang diverifikasi admin. Mohon tunggu.');
         }
 
-        // Jika status pending/ditolak tapi ada bukti — set menunggu verifikasi
         $payment->update([
             'status'                    => 'menunggu_verifikasi',
             'payment_proof_uploaded_at' => $payment->payment_proof_uploaded_at ?? now(),
@@ -244,11 +230,6 @@ class CustomerController extends Controller
         return back()->with('success', '✅ Konfirmasi dikirim! Admin akan memverifikasi bukti pembayaran kamu.');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | BATALKAN PESANAN
-    |--------------------------------------------------------------------------
-    */
     public function batalkan(Request $request, $id)
     {
         $request->validate([
@@ -268,11 +249,6 @@ class CustomerController extends Controller
         return back()->with('success', '✅ Pesanan ' . $order->resi . ' berhasil dibatalkan.');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | TRACKING
-    |--------------------------------------------------------------------------
-    */
     public function tracking(Request $request)
     {
         $order = null;
@@ -297,11 +273,6 @@ class CustomerController extends Controller
             ->findOrFail($id);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | NOTIFIKASI
-    |--------------------------------------------------------------------------
-    */
     public function notifikasi()
     {
         $notifications = collect();
@@ -321,25 +292,16 @@ class CustomerController extends Controller
         return view('customer.notifikasi', compact('notifications'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | BANTUAN
-    |--------------------------------------------------------------------------
-    */
     public function bantuan()
     {
         return view('customer.bantuan');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | CHAT
-    |--------------------------------------------------------------------------
-    */
+    // CHAT — hanya order aktif (pending/diproses)
     public function chat()
     {
         $activeOrders = Order::where('user_id', Auth::id())
-            ->whereIn('status', ['pending', 'diproses', 'selesai'])
+            ->whereIn('status', ['pending', 'diproses'])
             ->with(['driver', 'user'])
             ->latest()
             ->get();
@@ -351,7 +313,8 @@ class CustomerController extends Controller
     {
         $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
 
-        $messages = \App\Models\Message::where('order_id', $orderId)
+        $messages = Message::where('order_id', $orderId)
+            ->notExpired()
             ->orderBy('created_at', 'asc')
             ->get()
             ->map(fn($m) => [
@@ -364,7 +327,7 @@ class CustomerController extends Controller
                 'created_at'  => $m->created_at->toISOString(),
             ]);
 
-        \App\Models\Message::where('order_id', $orderId)
+        Message::where('order_id', $orderId)
             ->where('sender_id', '!=', Auth::id())
             ->where('is_read', false)
             ->update(['is_read' => true]);
@@ -379,12 +342,28 @@ class CustomerController extends Controller
             'message'  => 'required|string|max:1000',
         ]);
 
-        $order   = Order::where('user_id', Auth::id())->findOrFail($request->order_id);
-        $message = \App\Models\Message::create([
+        $order = Order::where('user_id', Auth::id())
+            ->findOrFail($request->order_id);
+
+        if (in_array($order->status, ['selesai', 'batal'])) {
+            return response()->json([
+                'message' => 'Tidak dapat mengirim pesan. Order sudah ' . $order->status . '.',
+            ], 403);
+        }
+
+        if (!$order->driver_id) {
+            return response()->json([
+                'message' => 'Menunggu driver ditugaskan.',
+            ], 403);
+        }
+
+        $message = Message::create([
             'order_id'    => $order->id,
             'sender_id'   => Auth::id(),
             'sender_type' => 'user',
             'message'     => $request->message,
+            'is_read'     => false,
+            'expires_at'  => null,
         ]);
 
         return response()->json(['success' => true, 'data' => [
@@ -392,17 +371,30 @@ class CustomerController extends Controller
             'sender_id'   => $message->sender_id,
             'sender_type' => $message->sender_type,
             'message'     => $message->message,
+            'is_read'     => $message->is_read,
             'created_at'  => $message->created_at->toISOString(),
-        ]]);
+        ]], 201);
     }
 
-    
+    public function getOrderStatus($orderId)
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
 
-    /*
-    |--------------------------------------------------------------------------
-    | PRIVATE HELPERS
-    |--------------------------------------------------------------------------
-    */
+        $expiresAt = Message::where('order_id', $orderId)
+            ->whereNotNull('expires_at')
+            ->value('expires_at');
+
+        return response()->json([
+            'status'     => $order->status,
+            'has_driver' => $order->driver_id !== null,
+            'expires_at' => $expiresAt,
+        ]);
+    }
+
+    // =========================================================================
+    // PRIVATE HELPERS
+    // =========================================================================
+
     private function getActiveVouchers()
     {
         if (!Schema::hasTable('vouchers')) return collect();
@@ -419,9 +411,16 @@ class CustomerController extends Controller
 
     private function calculatePrice(Request $request): array
     {
-        $distance   = max(1, (int) $request->distance);
-        $pricePerKm = $request->vehicle_type === 'mobil' ? 5000 : 2000;
-        $basePrice  = $distance * $pricePerKm;
+        $distance = max(1, (int) $request->distance);
+
+        // Tentukan tarif per km berdasarkan jenis & tipe kendaraan
+        if ($request->vehicle_type === 'mobil') {
+            $pricePerKm = $request->car_type === 'xl' ? 7000 : 5000;
+        } else {
+            $pricePerKm = 2000; // motor
+        }
+
+        $basePrice = $distance * $pricePerKm;
 
         $discountAmount = 0;
         $voucherCode    = null;
@@ -464,8 +463,8 @@ class CustomerController extends Controller
             'method'                    => $order->payment_method,
             'status'                    => $isCash ? 'lunas' : 'pending',
             'paid_at'                   => $isCash ? now() : null,
-            'bukti_pembayaran'          => null,   // ← eksplisit null
-            'payment_proof_uploaded_at' => null,   // ← eksplisit null
+            'bukti_pembayaran'          => null,
+            'payment_proof_uploaded_at' => null,
             'notes'                     => $isCash
                 ? 'Pembayaran tunai — konfirmasi saat driver tiba'
                 : null,

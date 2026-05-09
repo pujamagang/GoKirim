@@ -21,6 +21,7 @@
   .form-control::placeholder { color: #A3B9AC; }
   .form-control:focus { border-color: var(--green-500); box-shadow: 0 0 0 3px rgba(34,197,94,0.12); background: #fff; }
 
+  /* ── Lokasi ── */
   .loc-wrap { position: relative; margin-bottom: 12px; }
   .loc-wrap:last-child { margin-bottom: 0; }
   .loc-badge { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; z-index: 1; pointer-events: none; }
@@ -43,6 +44,29 @@
   .loc-connector { display: flex; align-items: center; gap: 10px; padding: 4px 0 4px 21px; margin: -4px 0; }
   .loc-connector-line { width: 2px; height: 20px; background: repeating-linear-gradient(to bottom, #CBD5E1 0, #CBD5E1 4px, transparent 4px, transparent 8px); margin-left: 10px; }
 
+  /* ── Catatan Lokasi ── */
+  .loc-note-wrap { margin-top: 8px; position: relative; }
+  .loc-note-wrap textarea.form-control {
+    font-size: 12.5px; padding: 9px 13px 9px 36px;
+    border-radius: 9px; border-style: dashed;
+    color: var(--text-muted); background: var(--bg-base);
+    resize: none; height: 38px; min-height: unset;
+    overflow: hidden; line-height: 1.5;
+    transition: height .25s ease, border-color .2s, box-shadow .2s, background .2s;
+  }
+  .loc-note-wrap textarea.form-control:focus {
+    height: 72px; overflow: auto; border-style: solid;
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.10);
+    background: #fff; color: var(--text-main);
+  }
+  .loc-note-wrap textarea.form-control::placeholder { color: #B0C4BB; font-style: italic; }
+  .loc-note-icon {
+    position: absolute; left: 11px; top: 10px;
+    font-size: 13px; pointer-events: none; opacity: .45;
+  }
+
+  /* ── Peta ── */
   #mapBox { width: 100%; height: 240px; border-radius: 12px; border: 1.5px solid var(--border); margin-top: 16px; display: none; overflow: hidden; position: relative; z-index: 0; }
   #mapBox.show { display: block; }
 
@@ -55,6 +79,7 @@
   .dist-sub  { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
   .dist-placeholder { background: var(--bg-base); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 13px; color: var(--text-muted); font-style: italic; display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 
+  /* ── Kendaraan ── */
   .vehicle-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .vehicle-opt   { display: none; }
   .vehicle-label { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-base); cursor: pointer; transition: all .2s; }
@@ -63,8 +88,115 @@
   .vehicle-name  { font-size: 13px; font-weight: 700; color: var(--text-main); }
   .vehicle-price { font-size: 11px; color: var(--text-muted); }
 
+  /* ── Penumpang + Tipe Mobil ── */
+  .passenger-section {
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1.5px solid var(--border);
+    display: none;
+  }
+  .passenger-section.show { display: block; }
+
+  /* Row utama: counter + tipe mobil berdampingan */
+  .pax-car-row {
+    display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap;
+  }
+
+  .pax-col { flex: 0 0 auto; }
+  .car-col { flex: 1; min-width: 180px; }
+
+  .passenger-counter {
+    display: flex; align-items: center; gap: 0;
+    border: 1.5px solid var(--border); border-radius: 12px;
+    overflow: hidden; width: fit-content;
+  }
+  .pax-btn {
+    width: 44px; height: 44px; border: none; background: var(--bg-base);
+    font-size: 18px; font-weight: 700; color: var(--text-main);
+    cursor: pointer; transition: background .15s;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .pax-btn:hover:not(:disabled) { background: #E2E8F0; }
+  .pax-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .pax-display {
+    min-width: 64px; height: 44px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-left: 1.5px solid var(--border);
+    border-right: 1.5px solid var(--border);
+    background: #fff;
+  }
+  .pax-number { font-size: 18px; font-weight: 800; color: var(--text-main); line-height: 1; }
+  .pax-label  { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Kapasitas info badge */
+  .pax-capacity-info {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px; padding: 5px 11px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+    background: #EFF6FF; border: 1.5px solid #BFDBFE; color: #1D4ED8;
+    transition: all .2s;
+  }
+  .pax-capacity-info.over { background: #FFF7ED; border-color: #FED7AA; color: #C2410C; }
+
+  /* ── Tipe Mobil ── */
+  .car-type-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .6px; color: var(--text-muted); margin-bottom: 8px;
+  }
+  .car-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .car-type-opt  { display: none; }
+  .car-type-card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 8px; border-radius: 11px;
+    border: 1.5px solid var(--border); background: var(--bg-base);
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .car-type-opt:checked + .car-type-card {
+    border-color: var(--green-500); background: #F0FDF4;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.10);
+  }
+  .car-type-icon  { font-size: 22px; line-height: 1; }
+  .car-type-name  { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+  .car-type-sub   { font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+  .car-type-badge {
+    margin-top: 3px; font-size: 10px; font-weight: 700;
+    background: #DCFCE7; color: var(--green-700,#15803d);
+    border-radius: 999px; padding: 2px 8px; display: inline-block;
+  }
+  .car-type-badge.xl { background: #EDE9FE; color: #6D28D9; }
+
+  /* Warning & surcharge box */
+  .pax-warning {
+    display: none; margin-top: 12px;
+    background: #FFF7ED; border: 1.5px solid #FED7AA;
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12.5px; font-weight: 600; color: #C2410C;
+    align-items: center; gap: 8px;
+  }
+  .pax-warning.show { display: flex; }
+
+  .pax-surcharge {
+    display: none; margin-top: 8px;
+    background: #FFFBEB; border: 1.5px solid #FDE68A;
+    border-radius: 10px; padding: 10px 14px;
+    font-size: 12.5px; color: #92400E;
+    align-items: center; gap: 8px;
+  }
+  .pax-surcharge.show { display: flex; }
+
+  /* Motor — tidak ada pilihan penumpang (1 orang) */
+  .motor-info {
+    margin-top: 14px; padding: 10px 14px; border-radius: 10px;
+    background: var(--bg-base); border: 1.5px solid var(--border);
+    font-size: 12.5px; color: var(--text-muted);
+    display: none; align-items: center; gap: 8px;
+  }
+  .motor-info.show { display: flex; }
+
+  /* ── Pembayaran ── */
   .payment-info { margin-top: 14px; padding: 11px 14px; border-radius: 10px; background: var(--bg-base); border: 1.5px solid var(--border); font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
+  /* ── Voucher ── */
   .voucher-row { display: flex; gap: 8px; }
   .voucher-code-input { flex: 1; background: var(--bg-base); border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; color: var(--text-main); outline: none; transition: border-color .2s; text-transform: uppercase; letter-spacing: 1px; }
   .voucher-code-input::placeholder { text-transform: none; letter-spacing: 0; color: #A3B9AC; }
@@ -82,6 +214,7 @@
   .voucher-chip.active { border-color: var(--green-500); background: #F0FDF4; color: var(--green-700,#15803d); }
   .voucher-empty { font-size: 12.5px; color: var(--text-muted); font-style: italic; }
 
+  /* ── Price box ── */
   .price-box { background: linear-gradient(135deg, var(--green-600), var(--green-800)); border-radius: var(--radius); padding: 20px 24px; color: #fff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
   .price-label { font-size: 12px; opacity: .75; font-weight: 600; margin-bottom: 4px; }
   .price-orig  { font-size: 13px; opacity: .65; text-decoration: line-through; margin-bottom: 2px; display: none; }
@@ -104,7 +237,7 @@
   .fade-in:nth-child(1){ animation-delay:.04s } .fade-in:nth-child(2){ animation-delay:.08s }
   .fade-in:nth-child(3){ animation-delay:.12s } .fade-in:nth-child(4){ animation-delay:.16s }
   .fade-in:nth-child(5){ animation-delay:.20s } .fade-in:nth-child(6){ animation-delay:.24s }
-  .fade-in:nth-child(7){ animation-delay:.28s }
+  .fade-in:nth-child(7){ animation-delay:.28s } .fade-in:nth-child(8){ animation-delay:.32s }
 </style>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -125,7 +258,9 @@
   <form method="POST" action="{{ route('antar-orang.store') }}" id="antarForm">
     @csrf
 
-    {{-- ═══ LOKASI ═══ --}}
+    {{-- ═══════════════════════════════════════
+         LOKASI
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">📍 Titik Penjemputan & Tujuan</div>
       <div class="form-body">
@@ -139,6 +274,13 @@
           <div class="autocomplete-list" id="acPickup"></div>
         </div>
 
+        <div class="loc-note-wrap">
+          <span class="loc-note-icon">📝</span>
+          <textarea name="pickup_note" class="form-control"
+            placeholder="Catatan detail penjemputan: nomor rumah, lantai, patokan, dll..."
+            rows="1">{{ old('pickup_note') }}</textarea>
+        </div>
+
         <div class="loc-connector"><div class="loc-connector-line"></div></div>
 
         <label class="form-label" style="margin-top:4px">Tujuan</label>
@@ -149,6 +291,13 @@
             value="{{ old('destination') }}" autocomplete="off" required>
           <button type="button" class="loc-clear" onclick="clearLoc('dest')">✕</button>
           <div class="autocomplete-list" id="acDest"></div>
+        </div>
+
+        <div class="loc-note-wrap">
+          <span class="loc-note-icon">📝</span>
+          <textarea name="dest_note" class="form-control"
+            placeholder="Catatan detail tujuan: nomor rumah, lantai, nama gedung, patokan, dll..."
+            rows="1">{{ old('dest_note') }}</textarea>
         </div>
 
         <div id="mapBox"></div>
@@ -176,32 +325,120 @@
       </div>
     </div>
 
-    {{-- ═══ KENDARAAN ═══ --}}
+    {{-- ═══════════════════════════════════════
+         KENDARAAN + PENUMPANG + TIPE MOBIL
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">🚗 Pilih Kendaraan</div>
       <div class="form-body">
         <div class="vehicle-grid">
           <div>
             <input type="radio" name="vehicle_type" id="v-motor" value="motor"
-              class="vehicle-opt" checked onchange="updatePrice()">
+              class="vehicle-opt" {{ old('vehicle_type','motor')=='motor'?'checked':'' }}
+              onchange="onVehicleChange()">
             <label for="v-motor" class="vehicle-label">
               <span class="vehicle-icon">🏍️</span>
-              <div><div class="vehicle-name">Motor / Ojek</div><div class="vehicle-price">Rp 2.000/km</div></div>
+              <div>
+                <div class="vehicle-name">Motor / Ojek</div>
+                <div class="vehicle-price">Rp 2.000/km · 1 penumpang</div>
+              </div>
             </label>
           </div>
           <div>
             <input type="radio" name="vehicle_type" id="v-mobil" value="mobil"
-              class="vehicle-opt" onchange="updatePrice()">
+              class="vehicle-opt" {{ old('vehicle_type')=='mobil'?'checked':'' }}
+              onchange="onVehicleChange()">
             <label for="v-mobil" class="vehicle-label">
               <span class="vehicle-icon">🚗</span>
-              <div><div class="vehicle-name">Mobil / Taksi</div><div class="vehicle-price">Rp 5.000/km</div></div>
+              <div>
+                <div class="vehicle-name">Mobil / Taksi</div>
+                <div class="vehicle-price">Standar Rp 5.000/km · XL Rp 7.000/km</div>
+              </div>
             </label>
           </div>
         </div>
+
+        {{-- Info motor: hanya 1 penumpang --}}
+        <div class="motor-info show" id="motorInfo">
+          🏍️ Motor hanya untuk <strong>1 penumpang</strong>. Pilih Mobil jika lebih dari 1 orang.
+        </div>
+
+        {{-- Seksi penumpang + tipe mobil — hanya muncul saat mobil dipilih --}}
+        <div class="passenger-section" id="passengerSection">
+
+          {{-- Baris: counter penumpang | tipe mobil --}}
+          <div class="pax-car-row">
+
+            {{-- Kolom kiri: jumlah penumpang --}}
+            <div class="pax-col">
+              <label class="form-label">Jumlah Penumpang</label>
+              <div class="passenger-counter">
+                <button type="button" class="pax-btn" id="paxMinus" onclick="changePax(-1)">−</button>
+                <div class="pax-display">
+                  <span class="pax-number" id="paxNumber">1</span>
+                  <span class="pax-label">orang</span>
+                </div>
+                <button type="button" class="pax-btn" id="paxPlus" onclick="changePax(+1)">+</button>
+              </div>
+              <div>
+                <span class="pax-capacity-info" id="paxCapInfo">
+                  🪑 Maks 4 orang (Standar)
+                </span>
+              </div>
+            </div>
+
+            {{-- Kolom kanan: tipe mobil --}}
+            <div class="car-col">
+              <div class="car-type-label">Tipe Mobil</div>
+              <div class="car-type-grid">
+
+                <div>
+                  <input type="radio" name="car_type" id="ct-standar" value="standar"
+                    class="car-type-opt"
+                    {{ old('car_type', 'standar') === 'standar' ? 'checked' : '' }}
+                    onchange="onCarTypeChange()">
+                  <label for="ct-standar" class="car-type-card">
+                    <span class="car-type-icon">🚗</span>
+                    <span class="car-type-name">Standar</span>
+                    <span class="car-type-sub">Avanza, Xenia<br>dll.</span>
+                    <span class="car-type-badge">Rp 5.000/km · Maks 4 org</span>
+                  </label>
+                </div>
+
+                <div>
+                  <input type="radio" name="car_type" id="ct-xl" value="xl"
+                    class="car-type-opt"
+                    {{ old('car_type') === 'xl' ? 'checked' : '' }}
+                    onchange="onCarTypeChange()">
+                  <label for="ct-xl" class="car-type-card">
+                    <span class="car-type-icon">🚐</span>
+                    <span class="car-type-name">XL / Minibus</span>
+                    <span class="car-type-sub">Hiace, Elf<br>dll.</span>
+                    <span class="car-type-badge xl">Rp 7.000/km · Maks 7 org</span>
+                  </label>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          {{-- Peringatan & surcharge --}}
+          <div class="pax-warning" id="paxWarning">
+            ⚠️ <span id="paxWarningText"></span>
+          </div>
+          <div class="pax-surcharge" id="paxSurcharge">
+            💰 <span id="paxSurchargeText"></span>
+          </div>
+        </div>
+
+        {{-- Hidden fields --}}
+        <input type="hidden" name="passenger_count" id="passengerCount" value="{{ old('passenger_count', 1) }}">
       </div>
     </div>
 
-    {{-- ═══ PEMBAYARAN ═══ --}}
+    {{-- ═══════════════════════════════════════
+         PEMBAYARAN
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">💳 Metode Pembayaran</div>
       <div class="form-body">
@@ -237,7 +474,9 @@
       </div>
     </div>
 
-    {{-- ═══ VOUCHER ═══ --}}
+    {{-- ═══════════════════════════════════════
+         VOUCHER
+    ════════════════════════════════════════ --}}
     <div class="form-card fade-in">
       <div class="form-card-header">🎟️ Voucher Diskon</div>
       <div class="form-body">
@@ -272,7 +511,9 @@
       </div>
     </div>
 
-    {{-- ═══ HARGA ═══ --}}
+    {{-- ═══════════════════════════════════════
+         HARGA
+    ════════════════════════════════════════ --}}
     <div class="price-box fade-in">
       <div>
         <div class="price-label">Estimasi Harga</div>
@@ -294,6 +535,17 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ══════════════════════════════════════════
+// KONFIGURASI
+// ══════════════════════════════════════════
+const PAX_MAX_STANDAR  = 4;
+const PAX_MAX_XL       = 7;
+const PAX_SURCHARGE_RP = 10000;  // Rp per orang di atas batas
+const PAX_ABSOLUTE_MAX = 10;
+const RATE_MOTOR       = 2000;
+const RATE_STANDAR     = 5000;
+const RATE_XL          = 7000;
+
+// ══════════════════════════════════════════
 // DATA VOUCHER
 // ══════════════════════════════════════════
 const VOUCHERS = {
@@ -310,14 +562,35 @@ const VOUCHERS = {
   @endisset
 };
 
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
 let appliedVoucher = null;
 let distanceKm     = 0;
+let passengerCount = parseInt('{{ old("passenger_count", 1) }}') || 1;
 let pickupCoord    = null;
 let destCoord      = null;
 let map, markerPickup, markerDest, routeLayer;
 let acTimer        = {};
 
-// ── Init Peta ──
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function getCarType() {
+  const el = document.querySelector('input[name="car_type"]:checked');
+  return el ? el.value : 'standar';
+}
+function getPaxMax() {
+  return getCarType() === 'xl' ? PAX_MAX_XL : PAX_MAX_STANDAR;
+}
+function getRate(isMobil) {
+  if (!isMobil) return RATE_MOTOR;
+  return getCarType() === 'xl' ? RATE_XL : RATE_STANDAR;
+}
+
+// ══════════════════════════════════════════
+// INIT PETA
+// ══════════════════════════════════════════
 function initMap() {
   map = L.map('mapBox', { zoomControl: true, attributionControl: false })
     .setView([-7.7956, 110.3695], 13);
@@ -333,7 +606,94 @@ function initMap() {
 }
 document.addEventListener('DOMContentLoaded', initMap);
 
-// ── Autocomplete ──
+// ══════════════════════════════════════════
+// GANTI KENDARAAN
+// ══════════════════════════════════════════
+function onVehicleChange() {
+  const isMobil = document.getElementById('v-mobil').checked;
+
+  document.getElementById('passengerSection').classList.toggle('show', isMobil);
+  document.getElementById('motorInfo').classList.toggle('show', !isMobil);
+
+  if (!isMobil) {
+    passengerCount = 1;
+    syncPaxUI();
+  }
+
+  updatePrice();
+}
+
+// ══════════════════════════════════════════
+// GANTI TIPE MOBIL
+// ══════════════════════════════════════════
+function onCarTypeChange() {
+  const max = getPaxMax();
+  // Jika penumpang saat ini melebihi batas tipe baru, clamp
+  if (passengerCount > max) {
+    passengerCount = max;
+  }
+  syncPaxUI();
+  updatePrice();
+}
+
+// ══════════════════════════════════════════
+// COUNTER PENUMPANG
+// ══════════════════════════════════════════
+function changePax(delta) {
+  const next = passengerCount + delta;
+  if (next < 1 || next > PAX_ABSOLUTE_MAX) return;
+  passengerCount = next;
+  syncPaxUI();
+  updatePrice();
+}
+
+function syncPaxUI() {
+  const isMobil  = document.getElementById('v-mobil').checked;
+  const carType  = getCarType();
+  const maxNorm  = getPaxMax();
+  const over     = isMobil && passengerCount > maxNorm;
+  const extra    = over ? passengerCount - maxNorm : 0;
+  const extraRp  = extra * PAX_SURCHARGE_RP;
+
+  // Angka & hidden
+  document.getElementById('paxNumber').textContent  = passengerCount;
+  document.getElementById('passengerCount').value   = passengerCount;
+
+  // Tombol
+  document.getElementById('paxMinus').disabled = passengerCount <= 1;
+  document.getElementById('paxPlus').disabled  = passengerCount >= PAX_ABSOLUTE_MAX;
+
+  // Badge kapasitas
+  const capInfo = document.getElementById('paxCapInfo');
+  if (over) {
+    capInfo.textContent = `⚠️ Melebihi kapasitas (maks ${maxNorm} orang)`;
+    capInfo.classList.add('over');
+  } else {
+    const label = carType === 'xl' ? 'XL' : 'Standar';
+    capInfo.textContent = `🪑 Maks ${maxNorm} orang (${label})`;
+    capInfo.classList.remove('over');
+  }
+
+  // Warning & surcharge
+  const warnEl      = document.getElementById('paxWarning');
+  const surchargeEl = document.getElementById('paxSurcharge');
+
+  if (over) {
+    document.getElementById('paxWarningText').textContent =
+      `${passengerCount} penumpang melebihi kapasitas normal (maks ${maxNorm}). Kelebihan ${extra} orang dikenakan biaya tambahan.`;
+    warnEl.classList.add('show');
+    document.getElementById('paxSurchargeText').textContent =
+      `Biaya tambahan: ${extra} orang × Rp 10.000 = Rp ${extraRp.toLocaleString('id-ID')}`;
+    surchargeEl.classList.add('show');
+  } else {
+    warnEl.classList.remove('show');
+    surchargeEl.classList.remove('show');
+  }
+}
+
+// ══════════════════════════════════════════
+// AUTOCOMPLETE
+// ══════════════════════════════════════════
 function setupAutocomplete(inputId, listId, type) {
   const input = document.getElementById(inputId);
   const list  = document.getElementById(listId);
@@ -387,7 +747,9 @@ function getPlaceIcon(type, cls) {
   return m[type] || (cls==='highway'?'🛣️':'📍');
 }
 
-// ── Pilih lokasi ──
+// ══════════════════════════════════════════
+// PILIH LOKASI
+// ══════════════════════════════════════════
 function selectPlace(type, coord, label) {
   if (type === 'pickup') {
     pickupCoord = coord;
@@ -420,14 +782,14 @@ function clearLoc(type) {
   if (type==='pickup') {
     pickupCoord = null;
     document.getElementById('pickupInput').value = '';
-    document.getElementById('pickupLat').value = '';
-    document.getElementById('pickupLng').value = '';
+    document.getElementById('pickupLat').value   = '';
+    document.getElementById('pickupLng').value   = '';
     if (markerPickup) { map.removeLayer(markerPickup); markerPickup = null; }
   } else {
     destCoord = null;
     document.getElementById('destInput').value = '';
-    document.getElementById('destLat').value = '';
-    document.getElementById('destLng').value = '';
+    document.getElementById('destLat').value   = '';
+    document.getElementById('destLng').value   = '';
     if (markerDest) { map.removeLayer(markerDest); markerDest = null; }
   }
   if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
@@ -438,7 +800,9 @@ function clearLoc(type) {
   updatePrice();
 }
 
-// ── Rute OSRM ──
+// ══════════════════════════════════════════
+// RUTE OSRM
+// ══════════════════════════════════════════
 async function calcRoute() {
   if (!pickupCoord || !destCoord) return;
   document.getElementById('distPlaceholder').innerHTML = '<span class="spinner"></span> Menghitung rute...';
@@ -455,7 +819,7 @@ async function calcRoute() {
     const route   = data.routes[0];
     distanceKm    = Math.ceil(route.distance / 100) / 10;
     const menit   = Math.ceil(route.duration / 60);
-    const durText = menit >= 60 ? Math.floor(menit/60)+'j '+(menit%60)+'mnt' : menit+' menit';
+    const durText = menit >= 60 ? Math.floor(menit/60)+' jam '+(menit%60)+' menit' : menit+' menit';
     if (routeLayer) map.removeLayer(routeLayer);
     routeLayer = L.geoJSON(route.geometry, { style:{color:'#16A34A',weight:5,opacity:.85} }).addTo(map);
     document.getElementById('distPlaceholder').style.display = 'none';
@@ -471,32 +835,59 @@ async function calcRoute() {
   }
 }
 
-// ── Harga ──
+// ══════════════════════════════════════════
+// KALKULASI HARGA
+// ══════════════════════════════════════════
 function updatePrice() {
-  const km = distanceKm, isMobil = document.getElementById('v-mobil').checked;
-  const rate = isMobil ? 5000 : 2000, label = isMobil ? 'Rp 5.000/km' : 'Rp 2.000/km';
-  const btn  = document.getElementById('submitBtn');
+  const isMobil  = document.getElementById('v-mobil').checked;
+  const carType  = getCarType();
+  const km       = distanceKm;
+  const rate     = getRate(isMobil);
+  const btn      = document.getElementById('submitBtn');
+
+  const pax      = isMobil ? passengerCount : 1;
+  const maxNorm  = getPaxMax();
+  const extraPax = isMobil && pax > maxNorm ? pax - maxNorm : 0;
+  const paxRp    = extraPax * PAX_SURCHARGE_RP;
+
   if (km <= 0) {
-    document.getElementById('priceDisplay').textContent = '–';
-    document.getElementById('priceNote').textContent    = 'Isi lokasi untuk kalkulasi harga';
-    document.getElementById('priceOrig').style.display  = 'none';
+    document.getElementById('priceDisplay').textContent    = '–';
+    document.getElementById('priceNote').textContent       = 'Isi lokasi untuk kalkulasi harga';
+    document.getElementById('priceOrig').style.display     = 'none';
     document.getElementById('discountBadge').style.display = 'none';
-    document.getElementById('finalPrice').value = 0;
-    btn.disabled = true; return;
+    document.getElementById('finalPrice').value            = 0;
+    btn.disabled = true;
+    return;
   }
+
   btn.disabled = false;
-  const base = Math.round(km * rate);
+
+  const baseKm = Math.round(km * rate);
+  const base   = baseKm + paxRp;
   let final = base, disc = 0;
+
   if (appliedVoucher) {
     if (base < appliedVoucher.min_order) {
       showVoucherStatus('error','⚠️ Voucher berlaku min. Rp '+appliedVoucher.min_order.toLocaleString('id-ID'));
       clearVoucher(); return;
     }
-    disc  = appliedVoucher.discount_type==='persen' ? Math.round(base*appliedVoucher.discount_value/100) : Math.min(appliedVoucher.discount_value,base);
+    disc  = appliedVoucher.discount_type==='persen'
+      ? Math.round(base*appliedVoucher.discount_value/100)
+      : Math.min(appliedVoucher.discount_value, base);
     final = base - disc;
   }
+
   document.getElementById('priceDisplay').textContent = 'Rp ' + final.toLocaleString('id-ID');
-  document.getElementById('priceNote').textContent    = km + ' km × ' + label;
+
+  // Info harga
+  const rateLabel = isMobil
+    ? (carType === 'xl' ? 'Rp 7.000/km' : 'Rp 5.000/km')
+    : 'Rp 2.000/km';
+  let noteArr = [`${km} km × ${rateLabel}`];
+  if (isMobil) noteArr.push(`👥 ${pax} penumpang · ${carType === 'xl' ? 'XL' : 'Standar'}`);
+  if (paxRp > 0) noteArr.push(`+Rp ${paxRp.toLocaleString('id-ID')} (kelebihan penumpang)`);
+  document.getElementById('priceNote').textContent = noteArr.join(' · ');
+
   if (appliedVoucher && disc > 0) {
     document.getElementById('priceOrig').textContent       = 'Rp ' + base.toLocaleString('id-ID');
     document.getElementById('priceOrig').style.display     = 'block';
@@ -506,36 +897,81 @@ function updatePrice() {
     document.getElementById('priceOrig').style.display     = 'none';
     document.getElementById('discountBadge').style.display = 'none';
   }
+
   document.getElementById('discountAmount').value = disc;
   document.getElementById('finalPrice').value     = final;
 }
-function labelDiskon(v) { return v.discount_type==='persen' ? 'Diskon '+v.discount_value+'%' : 'Potongan Rp '+v.discount_value.toLocaleString('id-ID'); }
 
-const PAY_MSG = { cash:'💵 Siapkan uang tunai saat driver tiba.', transfer:'🏦 Nomor rekening dikirim via WhatsApp.', ewallet:'📱 Link pembayaran dikirim ke HP Anda.', qris:'⬛ Kode QRIS ditampilkan setelah dikonfirmasi.' };
-function updatePaymentInfo() { document.getElementById('paymentInfo').textContent = PAY_MSG[document.querySelector('input[name="payment_method"]:checked').value]; }
+function labelDiskon(v) {
+  return v.discount_type==='persen'
+    ? 'Diskon '+v.discount_value+'%'
+    : 'Potongan Rp '+v.discount_value.toLocaleString('id-ID');
+}
 
-function useVoucherChip(code,el) { document.getElementById('voucherInput').value=code; document.querySelectorAll('.voucher-chip').forEach(c=>c.classList.remove('active')); if(el)el.classList.add('active'); applyVoucher(); }
+// ══════════════════════════════════════════
+// PAYMENT INFO
+// ══════════════════════════════════════════
+const PAY_MSG = {
+  cash:     '💵 Siapkan uang tunai saat driver tiba. Driver akan konfirmasi jumlah akhir.',
+  transfer: '🏦 Nomor rekening akan dikirim via WhatsApp setelah pesanan dikonfirmasi.',
+  ewallet:  '📱 Link pembayaran akan dikirim ke nomor HP Anda setelah pesanan dikonfirmasi.',
+  qris:     '⬛ Kode QRIS akan ditampilkan setelah pesanan dikonfirmasi oleh driver.',
+};
+function updatePaymentInfo() {
+  document.getElementById('paymentInfo').textContent =
+    PAY_MSG[document.querySelector('input[name="payment_method"]:checked').value];
+}
+
+// ══════════════════════════════════════════
+// VOUCHER
+// ══════════════════════════════════════════
+function useVoucherChip(code, el) {
+  document.getElementById('voucherInput').value = code;
+  document.querySelectorAll('.voucher-chip').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  applyVoucher();
+}
 function applyVoucher() {
   const code = document.getElementById('voucherInput').value.trim().toUpperCase();
   document.getElementById('voucherInput').value = code;
   if (!code) { showVoucherStatus('error','❌ Masukkan kode voucher.'); return; }
   const v = VOUCHERS[code];
   if (!v) { clearVoucher(); showVoucherStatus('error','❌ Kode tidak ditemukan atau kadaluarsa.'); return; }
-  if (v.sisa_kuota<=0) { clearVoucher(); showVoucherStatus('error','❌ Kuota habis.'); return; }
+  if (v.sisa_kuota <= 0) { clearVoucher(); showVoucherStatus('error','❌ Kuota habis.'); return; }
   appliedVoucher = {...v, code};
   document.getElementById('voucherCode').value = code;
-  document.querySelectorAll('.voucher-chip').forEach(c=>c.classList.toggle('active',c.childNodes[0]?.textContent?.trim()===code));
-  showVoucherStatus('success','✅ '+labelDiskon(appliedVoucher)+' diterapkan!'+(v.sisa_kuota<5?' (Sisa '+v.sisa_kuota+')'  :''));
+  document.querySelectorAll('.voucher-chip').forEach(c =>
+    c.classList.toggle('active', c.childNodes[0]?.textContent?.trim() === code));
+  showVoucherStatus('success','✅ '+labelDiskon(appliedVoucher)+' diterapkan!'+(v.sisa_kuota<5?' (Sisa '+v.sisa_kuota+')':''));
   updatePrice();
 }
-function clearVoucher() { appliedVoucher=null; document.getElementById('voucherCode').value=''; document.querySelectorAll('.voucher-chip').forEach(c=>c.classList.remove('active')); updatePrice(); }
-function showVoucherStatus(type,msg) { const el=document.getElementById('voucherStatus'); el.className='voucher-status '+type; el.textContent=msg; }
+function clearVoucher() {
+  appliedVoucher = null;
+  document.getElementById('voucherCode').value = '';
+  document.querySelectorAll('.voucher-chip').forEach(c => c.classList.remove('active'));
+  updatePrice();
+}
+function showVoucherStatus(type, msg) {
+  const el = document.getElementById('voucherStatus');
+  el.className = 'voucher-status ' + type;
+  el.textContent = msg;
+}
 
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
-  setupAutocomplete('pickupInput','acPickup','pickup');
-  setupAutocomplete('destInput','acDest','dest');
+  setupAutocomplete('pickupInput', 'acPickup', 'pickup');
+  setupAutocomplete('destInput',   'acDest',   'dest');
+
   const oldCode = document.getElementById('voucherCode').value;
-  if (oldCode && VOUCHERS[oldCode]) { document.getElementById('voucherInput').value=oldCode; appliedVoucher={...VOUCHERS[oldCode],code:oldCode}; }
+  if (oldCode && VOUCHERS[oldCode]) {
+    document.getElementById('voucherInput').value = oldCode;
+    appliedVoucher = {...VOUCHERS[oldCode], code: oldCode};
+  }
+
+  onVehicleChange();
+  syncPaxUI();
 });
 </script>
 @endsection

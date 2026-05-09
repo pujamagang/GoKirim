@@ -9,6 +9,8 @@
     font-family:'DM Sans',sans-serif;
     --dc-g50:#F0FDF4;--dc-g100:#DCFCE7;--dc-g200:#BBF7D0;--dc-g300:#86EFAC;
     --dc-g400:#4ADE80;--dc-g500:#22C55E;--dc-g600:#16A34A;--dc-g700:#15803D;--dc-g800:#166534;
+    --dc-r50:#FEF2F2;--dc-r200:#FECACA;--dc-r600:#DC2626;
+    --dc-o50:#FFF7ED;--dc-o200:#FED7AA;--dc-o600:#EA580C;--dc-o700:#C2410C;
     --dc-s50:#F8FAFC;--dc-s100:#F1F5F9;--dc-s200:#E2E8F0;--dc-s300:#CBD5E1;
     --dc-s400:#94A3B8;--dc-s500:#64748B;--dc-s700:#334155;--dc-s900:#0F172A;
     --dc-shadow:0 4px 20px rgba(0,0,0,.07),0 1px 4px rgba(0,0,0,.04);
@@ -22,7 +24,6 @@
   .dc-header-title { font-size:20px; font-weight:800; color:var(--dc-s900); letter-spacing:-.5px; }
   .dc-header-sub   { font-size:12.5px; color:var(--dc-s400); margin-top:3px; }
 
-  /* Tombol buka list (mobile only) */
   .dc-toggle-btn {
     display:none; align-items:center; gap:6px;
     padding:8px 14px; border-radius:10px;
@@ -51,7 +52,6 @@
     display:flex; flex-direction:column;
     background:var(--dc-s50); overflow:hidden; min-width:0;
   }
-
   .dc-list-head {
     padding:14px 16px; border-bottom:1.5px solid var(--dc-s200);
     background:#fff; display:flex; align-items:center;
@@ -67,24 +67,21 @@
     display:none; width:28px; height:28px; border-radius:50%;
     background:var(--dc-s100); border:none; cursor:pointer;
     font-size:14px; align-items:center; justify-content:center;
-    color:var(--dc-s500); flex-shrink:0;
-    -webkit-tap-highlight-color:transparent;
+    color:var(--dc-s500); flex-shrink:0; -webkit-tap-highlight-color:transparent;
   }
-
   .dc-list-body { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
   .dc-list-body::-webkit-scrollbar { width:3px; }
   .dc-list-body::-webkit-scrollbar-thumb { background:var(--dc-s200); border-radius:4px; }
 
-  /* LIST ITEM */
   .dc-item {
     display:flex; align-items:center; gap:10px;
     padding:12px 14px; border-bottom:1px solid var(--dc-s100);
     cursor:pointer; transition:background .15s, border-left-color .15s;
-    border-left:3px solid transparent;
-    -webkit-tap-highlight-color:transparent;
+    border-left:3px solid transparent; -webkit-tap-highlight-color:transparent;
   }
-  .dc-item:hover  { background:var(--dc-g50); border-left-color:var(--dc-g300); }
+  .dc-item:hover     { background:var(--dc-g50); border-left-color:var(--dc-g300); }
   .dc-item.dc-active { background:var(--dc-g50); border-left-color:var(--dc-g500); }
+  .dc-item.dc-dimmed { opacity:.55; }
 
   .dc-av {
     width:38px; height:38px; border-radius:50%; flex-shrink:0;
@@ -97,10 +94,7 @@
     font-size:13px; font-weight:700; color:var(--dc-s900); margin-bottom:2px;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .dc-item-prev {
-    font-size:11.5px; color:var(--dc-s400);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
+  .dc-item-prev { font-size:11.5px; color:var(--dc-s400); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dc-resi {
     font-size:10px; font-weight:700;
     background:var(--dc-g50); color:var(--dc-g700);
@@ -108,6 +102,13 @@
     display:inline-block; margin-top:3px;
     font-family:'DM Mono',monospace; border:1px solid var(--dc-g200);
   }
+  .dc-stag {
+    font-size:10px; font-weight:700; padding:1px 7px; border-radius:100px;
+    display:inline-block; margin-top:2px;
+  }
+  .dc-stag.selesai { background:var(--dc-s100); color:var(--dc-s500); }
+  .dc-stag.batal   { background:var(--dc-r50);  color:var(--dc-r600); }
+
   .dc-item-meta { display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0; }
   .dc-item-time { font-size:10.5px; color:var(--dc-s400); }
   .dc-badge {
@@ -123,13 +124,11 @@
     padding:12px 16px; border-bottom:1.5px solid var(--dc-s200);
     background:#fff; display:flex; align-items:center; gap:10px; flex-shrink:0;
   }
-  /* Tombol back (mobile only) */
   .dc-back-btn {
     display:none; width:32px; height:32px; border-radius:8px;
     background:var(--dc-s100); border:none; cursor:pointer;
     font-size:18px; align-items:center; justify-content:center;
-    color:var(--dc-s700); flex-shrink:0;
-    -webkit-tap-highlight-color:transparent;
+    color:var(--dc-s700); flex-shrink:0; -webkit-tap-highlight-color:transparent;
   }
   .dc-win-av {
     width:36px; height:36px; border-radius:50%; flex-shrink:0;
@@ -147,6 +146,8 @@
     display:flex; align-items:center; gap:5px;
     flex-shrink:0; white-space:nowrap;
   }
+  .dc-win-pill.selesai { background:var(--dc-s100); color:var(--dc-s500); border-color:var(--dc-s200); }
+  .dc-win-pill.batal   { background:var(--dc-r50);  color:var(--dc-r600); border-color:var(--dc-r200); }
   .dc-pdot {
     width:7px; height:7px; border-radius:50%;
     background:var(--dc-g500); animation:dc-pulse 2.5s infinite;
@@ -176,8 +177,7 @@
   .dc-bubble { padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.6; word-break:break-word; }
   .dc-msg.me    .dc-bubble {
     background:linear-gradient(135deg,var(--dc-g500),var(--dc-g700));
-    color:#fff; border-bottom-right-radius:4px;
-    box-shadow:0 2px 8px rgba(22,163,74,.2);
+    color:#fff; border-bottom-right-radius:4px; box-shadow:0 2px 8px rgba(22,163,74,.2);
   }
   .dc-msg.other .dc-bubble {
     background:#fff; color:var(--dc-s900);
@@ -190,6 +190,51 @@
   }
   .dc-msg-meta { font-size:10.5px; color:var(--dc-s400); margin-top:4px; padding:0 4px; display:flex; align-items:center; gap:4px; }
   .dc-msg.me .dc-msg-meta { color:rgba(255,255,255,.6); }
+
+  /* CLOSED BAR */
+  .dc-closed-bar {
+    flex-shrink:0; padding:13px 16px;
+    border-top:1.5px solid var(--dc-s200);
+    background:var(--dc-s50);
+    display:flex; align-items:flex-start; gap:12px;
+  }
+  .dc-closed-icon  { font-size:20px; flex-shrink:0; margin-top:1px; }
+  .dc-closed-body  { flex:1; min-width:0; }
+  .dc-closed-title { font-size:13px; font-weight:700; color:var(--dc-s700); }
+  .dc-closed-sub   { font-size:11.5px; color:var(--dc-s400); margin-top:2px; }
+
+  /* Countdown row */
+  .dc-expiry-row {
+    display:flex; align-items:center; gap:7px;
+    margin-top:8px; padding:7px 10px;
+    background:var(--dc-o50); border:1.5px solid var(--dc-o200);
+    border-radius:8px; font-size:11.5px; color:var(--dc-o700); font-weight:600;
+  }
+  .dc-expiry-row.expired {
+    background:var(--dc-s100); border-color:var(--dc-s200); color:var(--dc-s500);
+  }
+  .dc-expiry-icon  { font-size:14px; flex-shrink:0; }
+  .dc-expiry-label { flex:1; }
+  .dc-expiry-time  { font-weight:800; font-family:'DM Mono',monospace; font-size:12px; }
+
+  /* Ended notice (di dalam bubble area) */
+  .dc-ended {
+    flex-shrink:0; margin:0 0 6px;
+    background:var(--dc-g50); border:1.5px solid var(--dc-g200);
+    border-radius:10px; padding:11px 14px;
+    display:flex; align-items:center; gap:10px;
+    font-size:12.5px; color:var(--dc-g700); font-weight:600;
+  }
+
+  /* Deleted notice */
+  .dc-deleted-notice {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:10px; padding:40px; text-align:center;
+  }
+  .dc-deleted-notice .ico { font-size:44px; opacity:.5; }
+  .dc-deleted-notice .ttl { font-size:14px; font-weight:800; color:var(--dc-s500); }
+  .dc-deleted-notice .sub { font-size:12.5px; color:var(--dc-s400); }
 
   /* QUICK REPLIES */
   .dc-qr {
@@ -257,7 +302,7 @@
   .dc-no-orders .ttl { font-size:13.5px; font-weight:800; color:var(--dc-s700); margin-bottom:4px; }
   .dc-no-orders .sub { font-size:12px; color:var(--dc-s400); }
 
-  /* Overlay gelap saat drawer terbuka */
+  /* OVERLAY */
   .dc-list-overlay {
     display:none; position:absolute; inset:0;
     background:rgba(0,0,0,.35); z-index:49;
@@ -271,24 +316,21 @@
   @keyframes dc-msg-in  { from{opacity:0;transform:translateY(7px) scale(.97)} to{opacity:1;transform:none} }
   @keyframes dc-spin-a  { to{transform:rotate(360deg)} }
 
-  /* ── TABLET (≤900px) ── */
+  /* ── TABLET ── */
   @media (max-width:900px) {
     .dc-layout { grid-template-columns:220px 1fr; height:calc(100vh - 175px); }
   }
 
-  /* ── MOBILE (≤640px) ── */
+  /* ── MOBILE ── */
   @media (max-width:640px) {
     .dc-header-title { font-size:18px; }
     .dc-toggle-btn  { display:flex; }
-
     .dc-layout {
       grid-template-columns:1fr;
       height:calc(100vh - 168px);
       min-height:400px;
       border-radius:12px;
     }
-
-    /* Panel list jadi drawer overlay */
     .dc-panel-list {
       position:absolute !important;
       top:0 !important; left:0 !important;
@@ -303,18 +345,16 @@
       transform:translateX(0) !important;
       box-shadow:4px 0 24px rgba(0,0,0,.15) !important;
     }
-
     .dc-list-close { display:flex; }
     .dc-back-btn   { display:flex; }
     .dc-panel-win  { grid-column:1; }
-
     .dc-msg      { max-width:88%; }
     .dc-bubble   { font-size:13px; padding:9px 12px; }
     .dc-textarea { font-size:13px; }
     .dc-win-pill { padding:3px 8px; font-size:10.5px; }
   }
 
-  /* ── SMALL PHONE (≤400px) ── */
+  /* ── SMALL PHONE ── */
   @media (max-width:400px) {
     .dc-win-sub  { display:none; }
     .dc-win-pill { display:none; }
@@ -350,21 +390,28 @@
         @forelse($activeOrders as $order)
           @php
             $custName = $order->user->name ?? 'Customer';
+            $isClosed = in_array($order->status, ['selesai','batal']);
             $unread   = \App\Models\Message::where('order_id', $order->id)
                           ->where('sender_id', '!=', auth()->id())
                           ->where('is_read', false)->count();
-            $lastMsg  = \App\Models\Message::where('order_id', $order->id)->latest()->first();
+            $lastMsg  = \App\Models\Message::where('order_id', $order->id)
+                          ->notExpired()->latest()->first();
           @endphp
-          <div class="dc-item {{ $loop->first ? 'dc-active' : '' }}"
+          <div class="dc-item {{ $loop->first ? 'dc-active' : '' }} {{ $isClosed ? 'dc-dimmed' : '' }}"
                id="dcItem{{ $order->id }}"
-               onclick="dcLoad({{ $order->id }}, @json($custName), @json($order->resi), this)">
+               onclick="dcLoad({{ $order->id }}, @json($custName), @json($order->resi), @json($order->status), this)">
             <div class="dc-av">{{ strtoupper(substr($custName, 0, 1)) }}</div>
             <div class="dc-item-info">
               <div class="dc-item-name">{{ $custName }}</div>
               <div class="dc-item-prev" id="dcPrev{{ $order->id }}">
                 {{ $lastMsg ? Str::limit($lastMsg->message, 32) : 'Belum ada pesan' }}
               </div>
-              <span class="dc-resi">{{ $order->resi }}</span>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:3px">
+                <span class="dc-resi">{{ $order->resi }}</span>
+                @if($order->status==='selesai') <span class="dc-stag selesai">✅ Selesai</span>
+                @elseif($order->status==='batal') <span class="dc-stag batal">❌ Batal</span>
+                @endif
+              </div>
             </div>
             <div class="dc-item-meta">
               <span class="dc-item-time" id="dcTime{{ $order->id }}">
@@ -404,6 +451,7 @@
 axios.defaults.headers.common['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
 
 const DC_MY_ID = {{ auth()->id() }};
+const DC_CLOSED = ['selesai','batal'];
 const DC_QR = [
   '🚚 Saya segera menuju lokasi Anda',
   '📍 Saya sudah tiba di lokasi',
@@ -413,9 +461,13 @@ const DC_QR = [
   '🛣️ Dalam perjalanan, estimasi 10 menit',
 ];
 
-let dcId=null, dcPoll=null, dcLastCnt=0, dcSending=false;
+let dcId=null, dcStatus=null, dcExpiresAt=null;
+let dcPollMsg=null, dcPollStat=null, dcCountdownTimer=null;
+let dcLastCnt=0, dcSending=false;
 
-/* ── Drawer ── */
+/* ─────────────────────────────────────────────
+   DRAWER (mobile)
+───────────────────────────────────────────── */
 function dcOpenList() {
   document.getElementById('dcPanelList').classList.add('open');
   document.getElementById('dcOverlay').classList.add('active');
@@ -425,28 +477,39 @@ function dcCloseList() {
   document.getElementById('dcOverlay').classList.remove('active');
 }
 
-/* ── Load chat ── */
-function dcLoad(id, custName, resi, el) {
+/* ─────────────────────────────────────────────
+   LOAD percakapan
+───────────────────────────────────────────── */
+function dcLoad(id, custName, resi, status, el) {
   if (dcId === id) { dcCloseList(); return; }
-  dcId = id; dcLastCnt = 0;
+  dcId=id; dcStatus=status; dcExpiresAt=null; dcLastCnt=0;
 
   document.querySelectorAll('.dc-item').forEach(e => e.classList.remove('dc-active'));
   el.classList.add('dc-active');
 
-  const b = document.getElementById('dcBadge' + id);
-  if (b) { b.style.display = 'none'; b.textContent = ''; }
+  const b = document.getElementById('dcBadge'+id);
+  if (b) { b.style.display='none'; b.textContent=''; }
 
-  dcRender(custName, resi);
+  dcRender(custName, resi, status);
   dcFetch();
+  dcClearAll();
 
-  if (dcPoll) clearInterval(dcPoll);
-  dcPoll = setInterval(dcFetch, 3500);
+  dcPollMsg  = setInterval(dcFetch, 3500);
+  dcPollStat = setInterval(dcSync, 5000);
 
   dcCloseList();
 }
 
-/* ── Render window ── */
-function dcRender(custName, resi) {
+/* ─────────────────────────────────────────────
+   RENDER window kanan
+───────────────────────────────────────────── */
+function dcRender(custName, resi, status) {
+  const closed = DC_CLOSED.includes(status);
+  let pillHtml = '';
+  if      (status === 'selesai') pillHtml = `<span class="dc-win-pill selesai">✅ Selesai</span>`;
+  else if (status === 'batal')   pillHtml = `<span class="dc-win-pill batal">❌ Batal</span>`;
+  else pillHtml = `<span class="dc-win-pill"><span class="dc-pdot"></span>Online</span>`;
+
   document.getElementById('dcWin').innerHTML = `
     <div class="dc-win-head">
       <button class="dc-back-btn" onclick="dcOpenList()">‹</button>
@@ -455,9 +518,35 @@ function dcRender(custName, resi) {
         <div class="dc-win-name">👤 ${dcEsc(custName)}</div>
         <div class="dc-win-sub">Resi: <span style="font-family:'DM Mono',monospace">${dcEsc(resi)}</span></div>
       </div>
-      <span class="dc-win-pill"><span class="dc-pdot"></span>Online</span>
+      ${pillHtml}
     </div>
     <div class="dc-msgs" id="dcMsgs"></div>
+    <div id="dcBot"></div>`;
+
+  dcBot(status);
+}
+
+/* Bottom bar */
+function dcBot(status) {
+  const z = document.getElementById('dcBot'); if (!z) return;
+  const closed = DC_CLOSED.includes(status);
+
+  if (closed) {
+    const ok = status === 'selesai';
+    z.innerHTML = `
+      <div class="dc-closed-bar">
+        <div class="dc-closed-icon">${ok?'🔒':'🚫'}</div>
+        <div class="dc-closed-body">
+          <div class="dc-closed-title">${ok?'Percakapan telah berakhir':'Order telah dibatalkan'}</div>
+          <div class="dc-closed-sub">${ok?'Order selesai. Riwayat tersedia selama 24 jam.':'Order dibatalkan. Riwayat tersedia selama 24 jam.'}</div>
+          <div id="dcExpiryRow"></div>
+        </div>
+      </div>`;
+    if (dcExpiresAt) dcRenderCountdown(dcExpiresAt);
+    return;
+  }
+
+  z.innerHTML = `
     <div class="dc-qr" id="dcQr"></div>
     <div class="dc-input-area">
       <div class="dc-input-wrap">
@@ -474,15 +563,98 @@ function dcRender(custName, resi) {
   const qr = document.getElementById('dcQr');
   DC_QR.forEach(t => {
     const c = document.createElement('span');
-    c.className = 'dc-qr-chip'; c.textContent = t;
-    c.onclick = () => dcFill(t);
-    qr.appendChild(c);
+    c.className='dc-qr-chip'; c.textContent=t;
+    c.onclick=()=>dcFill(t); qr.appendChild(c);
   });
-
-  setTimeout(() => { const i = document.getElementById('dcIn'); if (i) i.focus(); }, 100);
+  setTimeout(()=>{ const i=document.getElementById('dcIn'); if(i) i.focus(); },100);
 }
 
-/* ── Fetch messages ── */
+/* ─────────────────────────────────────────────
+   COUNTDOWN 24 JAM
+───────────────────────────────────────────── */
+function dcRenderCountdown(expiresAtStr) {
+  if (dcCountdownTimer) { clearInterval(dcCountdownTimer); dcCountdownTimer=null; }
+  const expiresAt = new Date(expiresAtStr);
+
+  function updateRow() {
+    const row = document.getElementById('dcExpiryRow'); if (!row) return;
+    const diff = expiresAt - new Date();
+    if (diff <= 0) {
+      row.innerHTML = `
+        <div class="dc-expiry-row expired">
+          <span class="dc-expiry-icon">🗑️</span>
+          <span class="dc-expiry-label">Riwayat chat telah dihapus secara otomatis.</span>
+        </div>`;
+      if (dcCountdownTimer) { clearInterval(dcCountdownTimer); dcCountdownTimer=null; }
+      const msgs = document.getElementById('dcMsgs');
+      if (msgs) msgs.innerHTML = `
+        <div class="dc-deleted-notice">
+          <div class="ico">🗑️</div>
+          <div class="ttl">Riwayat chat telah dihapus</div>
+          <div class="sub">Pesan otomatis dihapus setelah 24 jam order selesai/dibatalkan.</div>
+        </div>`;
+      return;
+    }
+    const totalSec = Math.floor(diff / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const timeStr = h > 0
+      ? `${h}j ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}d`
+      : `${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}d`;
+    row.innerHTML = `
+      <div class="dc-expiry-row">
+        <span class="dc-expiry-icon">⏳</span>
+        <span class="dc-expiry-label">Riwayat dihapus dalam</span>
+        <span class="dc-expiry-time">${timeStr}</span>
+      </div>`;
+  }
+
+  updateRow();
+  dcCountdownTimer = setInterval(updateRow, 1000);
+}
+
+/* ─────────────────────────────────────────────
+   SYNC STATUS (untuk driver: ambil expires_at)
+───────────────────────────────────────────── */
+function dcSync() {
+  if (!dcId) return;
+  // Driver menggunakan endpoint customer status untuk sync
+  // Jika ada endpoint khusus driver, ganti URL di sini
+  axios.get(`/driver/orders/${dcId}/status`).then(r => {
+    const { status, expires_at } = r.data;
+
+    if (expires_at && !dcExpiresAt) {
+      dcExpiresAt = expires_at;
+      const row = document.getElementById('dcExpiryRow');
+      if (row) dcRenderCountdown(expires_at);
+    }
+
+    if (status === dcStatus) return;
+    dcStatus = status;
+
+    // Re-render header pill
+    const closed = DC_CLOSED.includes(status);
+    let pillHtml = '';
+    if      (status === 'selesai') pillHtml = `<span class="dc-win-pill selesai">✅ Selesai</span>`;
+    else if (status === 'batal')   pillHtml = `<span class="dc-win-pill batal">❌ Batal</span>`;
+    else pillHtml = `<span class="dc-win-pill"><span class="dc-pdot"></span>Online</span>`;
+
+    const pillEl = document.querySelector('.dc-win-head .dc-win-pill, .dc-win-head [class*="dc-win-pill"]');
+    if (pillEl) pillEl.outerHTML = pillHtml;
+
+    dcBot(status);
+
+    const it = document.getElementById('dcItem'+dcId);
+    if (it && closed) it.classList.add('dc-dimmed');
+
+    if (closed && dcPollMsg) { clearInterval(dcPollMsg); dcPollMsg=null; }
+  }).catch(()=>{});
+}
+
+/* ─────────────────────────────────────────────
+   FETCH pesan
+───────────────────────────────────────────── */
 function dcFetch() {
   if (!dcId) return;
   axios.get(`/driver/orders/${dcId}/messages`).then(r => {
@@ -490,10 +662,10 @@ function dcFetch() {
     const c = document.getElementById('dcMsgs'); if (!c) return;
 
     if (msgs.length > 0) {
-      const last = msgs[msgs.length - 1];
-      const p = document.getElementById('dcPrev' + dcId);
-      const t = document.getElementById('dcTime' + dcId);
-      if (p) p.textContent = last.message.substring(0, 32) + (last.message.length > 32 ? '…' : '');
+      const last = msgs[msgs.length-1];
+      const p = document.getElementById('dcPrev'+dcId);
+      const t = document.getElementById('dcTime'+dcId);
+      if (p) p.textContent = last.message.substring(0,32)+(last.message.length>32?'…':'');
       if (t) t.textContent = dcTime(last.created_at);
     }
 
@@ -502,60 +674,78 @@ function dcFetch() {
 
     const atBot = c.scrollHeight - c.scrollTop - c.clientHeight < 100;
 
-    let html = '', lastDate = '';
+    // Jika pesan kosong dan order closed → tampil deleted notice
+    if (msgs.length === 0 && DC_CLOSED.includes(dcStatus)) {
+      c.innerHTML = `
+        <div class="dc-deleted-notice">
+          <div class="ico">🗑️</div>
+          <div class="ttl">Riwayat chat telah dihapus</div>
+          <div class="sub">Pesan otomatis dihapus setelah 24 jam order selesai/dibatalkan.</div>
+        </div>`;
+      return;
+    }
+
+    let html='', lastDate='';
     msgs.forEach((m, i) => {
       const isMe = m.sender_id == DC_MY_ID;
-      const d = new Date(m.created_at).toLocaleDateString('id-ID', {
-        day:'numeric', month:'long', year:'numeric'
-      });
-      if (d !== lastDate) { html += `<div class="dc-date-sep">${d}</div>`; lastDate = d; }
-      const isAuto = isMe && i === 0 && m.message.includes('Halo!');
+      const d = new Date(m.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      if (d !== lastDate) { html += `<div class="dc-date-sep">${d}</div>`; lastDate=d; }
+      const isAuto = isMe && i===0 && m.message.includes('Halo!');
       html += `
-        <div class="dc-msg ${isMe ? 'me' : 'other'}">
-          <div class="dc-msg-who">${isMe ? '🚚 Saya' : '👤 Customer'}</div>
-          <div class="dc-bubble ${isAuto ? 'auto' : ''}">${dcEsc(m.message).replace(/\n/g,'<br>')}</div>
+        <div class="dc-msg ${isMe?'me':'other'}">
+          <div class="dc-msg-who">${isMe?'🚚 Saya':'👤 Customer'}</div>
+          <div class="dc-bubble ${isAuto?'auto':''}">${dcEsc(m.message).replace(/\n/g,'<br>')}</div>
           <div class="dc-msg-meta">${dcTime(m.created_at)}</div>
         </div>`;
     });
+
+    if (DC_CLOSED.includes(dcStatus) && msgs.length > 0) {
+      const ok = dcStatus === 'selesai';
+      html += `<div class="dc-ended">🔒 <span>${ok
+        ? 'Percakapan berakhir — order telah selesai. Riwayat tersedia selama 24 jam.'
+        : 'Percakapan berakhir — order dibatalkan. Riwayat tersedia selama 24 jam.'}</span></div>`;
+    }
 
     c.innerHTML = html;
     if (atBot) c.scrollTop = c.scrollHeight;
   }).catch(e => console.error('[dc-chat]', e));
 }
 
-/* ── Send ── */
+/* ─────────────────────────────────────────────
+   KIRIM pesan
+───────────────────────────────────────────── */
 function dcSend() {
-  if (dcSending) return;
-  const i = document.getElementById('dcIn'), b = document.getElementById('dcBtn'),
-        s = document.getElementById('dcSpin'), l = document.getElementById('dcLbl');
+  if (DC_CLOSED.includes(dcStatus) || dcSending) return;
+  const i=document.getElementById('dcIn'),b=document.getElementById('dcBtn'),
+        s=document.getElementById('dcSpin'),l=document.getElementById('dcLbl');
   if (!i || !i.value.trim() || !dcId) return;
 
-  const txt = i.value.trim(); i.value = ''; dcResize(i);
-  dcSending = true;
-  if (b) b.disabled = true;
-  if (s) s.style.display = 'block';
-  if (l) l.style.display = 'none';
+  const txt=i.value.trim(); i.value=''; dcResize(i);
+  dcSending=true;
+  if(b) b.disabled=true; if(s) s.style.display='block'; if(l) l.style.display='none';
 
-  axios.post('/driver/orders/message', { order_id: dcId, message: txt })
-    .then(() => dcFetch())
-    .catch(e => { i.value = txt; alert(e.response?.data?.message || 'Gagal mengirim pesan.'); })
-    .finally(() => {
-      dcSending = false;
-      if (b) b.disabled = false;
-      if (s) s.style.display = 'none';
-      if (l) l.style.display = 'inline';
-      if (i) i.focus();
+  axios.post('/driver/orders/message', { order_id:dcId, message:txt })
+    .then(()=>dcFetch())
+    .catch(e=>{ i.value=txt; alert(e.response?.data?.message||'Gagal mengirim pesan.'); })
+    .finally(()=>{
+      dcSending=false;
+      if(b) b.disabled=false; if(s) s.style.display='none';
+      if(l) l.style.display='inline'; if(i) i.focus();
     });
 }
-
 function dcFill(t) {
-  const i = document.getElementById('dcIn');
-  if (i) { i.value = t; dcResize(i); } dcSend();
+  const i=document.getElementById('dcIn');
+  if(i){i.value=t;dcResize(i);} dcSend();
 }
-function dcKey(e)   { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); dcSend(); } }
-function dcResize(el){ el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+function dcKey(e)   { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();dcSend();} }
+function dcResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
 function dcEsc(s)   { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function dcTime(iso) { return new Date(iso).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }); }
+function dcTime(iso) { return new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+function dcClearAll() {
+  if(dcPollMsg)       { clearInterval(dcPollMsg);       dcPollMsg=null; }
+  if(dcPollStat)      { clearInterval(dcPollStat);      dcPollStat=null; }
+  if(dcCountdownTimer){ clearInterval(dcCountdownTimer); dcCountdownTimer=null; }
+}
 
 /* ── Auto-load pertama ── */
 @if($activeOrders->count() > 0)
@@ -565,6 +755,7 @@ function dcTime(iso) { return new Date(iso).toLocaleTimeString('id-ID', { hour:'
     {{ $f->id }},
     @json($fn),
     @json($f->resi),
+    @json($f->status),
     document.getElementById('dcItem{{ $f->id }}')
   );
 })();
